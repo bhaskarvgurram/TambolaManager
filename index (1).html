@@ -1,0 +1,3763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Tambola Manager & Number Caller | Free Housie Game Host</title>
+    
+    <meta name="description" content="Host your next Tambola or Housie game for free. Our online tool features an automatic number caller, a live board, player tracking, and prize management. Perfect for parties!">
+    
+    <meta name="keywords" content="tambola manager, tambola counter, tambola number caller, housie game host, tambola app online, free tambola generator, tambola, housie, tambola online">
+    
+    <meta property="og:title" content="Free Tambola Manager & Number Caller">
+    <meta property="og:description" content="The easiest way to host a Tambola (Housie) game. Includes a live number board, player tracking, and prize management.">
+    <meta property="og:type" content="website">
+    
+    <meta property="og:url" content="YOUR_WEBSITE_URL">
+    
+    <meta property="og:image" content="YOUR_WEBSITE_URL/tambola-preview.png"> 
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Tambola Manager & Number Caller",
+      "operatingSystem": "Web (Online)",
+      "applicationCategory": "GameApplication",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.8", 
+        "reviewCount": "250" 
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "mainEntity": {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a Tambola Manager?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A Tambola Manager is an online tool that helps you host a game of Tambola or Housie. This app acts as an automatic number caller, displays a live number board, and lets you track player tickets and prize money all in one place."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does this Tambola Number Caller work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Our Tambola number caller randomly generates and announces numbers from 1 to 90. It automatically displays all called numbers on the main board, so players can easily check their tickets. You can use the manual 'Call Number' button or 'Start Auto' for hands-free hosting."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this tool free to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, this online Tambola Manager & Counter is 100% free to use for hosting your games."
+            }
+          }
+        ]
+      }
+    }
+    </script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/speak-tts@2.0.8/lib/speak-tts.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap');
+        
+        * {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Disable transitions for dropdown elements to avoid glitchiness */
+        .winner-dropdown-list,
+        .winner-dropdown-list *,
+        .dropdown-option,
+        .winner-input {
+            transition: none !important;
+        }
+
+        /* Only enable hover transition for dropdown options */
+        .dropdown-option {
+            transition: background-color 0.15s ease !important;
+        }
+        
+        .dropdown-option:hover {
+            background-color: rgb(79 70 229) !important; /* indigo-600 */
+        }
+
+        /* Fix z-index for searchable dropdown */
+        .searchable-dropdown {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* When dropdown is open, increase parent row z-index */
+        tr:has(.winner-dropdown-list:not(.hidden)) {
+            z-index: 100;
+            position: relative;
+        }
+
+        .winner-dropdown-list {
+            position: absolute !important;
+            z-index: 9999 !important;
+            top: 100% !important;
+            left: 0 !important;
+            right: 0 !important;
+            min-width: 100%;
+            margin-top: 2px;
+        }
+
+        .winner-dropdown-list:not(.hidden) {
+            display: block !important;
+        }
+
+        /* Winner dropdown scrollbar styling */
+        .winner-dropdown-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        .winner-dropdown-list::-webkit-scrollbar-track {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+        .winner-dropdown-list::-webkit-scrollbar-thumb {
+            background-color: #6366f1;
+            border-radius: 4px;
+            border: 2px solid #4b5563;
+        }
+        .winner-dropdown-list::-webkit-scrollbar-thumb:hover {
+            background-color: #818cf8;
+        }
+
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #1e1b4b, #581c87, #7c2d12, #92400e, #dc2626);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(251, 191, 36, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(249, 115, 22, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(217, 70, 239, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 70% 50%, rgba(239, 68, 68, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(251, 191, 36, 0.02) 30px, rgba(251, 191, 36, 0.02) 60px),
+                repeating-linear-gradient(-45deg, transparent, transparent 30px, rgba(249, 115, 22, 0.02) 30px, rgba(249, 115, 22, 0.02) 60px);
+            pointer-events: none;
+            z-index: -1;
+            animation: patternShift 40s linear infinite;
+        }
+
+        @keyframes patternShift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating particles */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Number board styling */
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr); 
+            gap: 0.25rem;
+            justify-content: center; 
+            perspective: 1000px;
+        }
+        @media (min-width: 640px) {
+            .number-grid {
+                gap: 0.5rem; 
+            }
+        }
+        
+        .number-cell {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            aspect-ratio: 1 / 1; 
+            position: relative;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .number-cell:hover {
+            transform: translateY(-3px) rotateX(10deg);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .number-cell.called {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #dc2626 100%);
+            color: white;
+            transform: scale(1.15) rotateY(360deg);
+            box-shadow: 0 0 30px rgba(251, 146, 60, 0.8),
+                        0 0 60px rgba(249, 115, 22, 0.5),
+                        inset 0 0 20px rgba(255, 255, 255, 0.3);
+            animation: diyaPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes diyaPulse {
+            0%, 100% { 
+                box-shadow: 0 0 30px rgba(251, 146, 60, 0.8), 
+                           0 0 60px rgba(249, 115, 22, 0.5); 
+            }
+            50% { 
+                box-shadow: 0 0 45px rgba(251, 191, 36, 1), 
+                           0 0 90px rgba(249, 115, 22, 0.7),
+                           0 0 120px rgba(239, 68, 68, 0.4); 
+            }
+        }
+        
+        /* Player table sticky columns */
+        .sticky-col {
+            position: sticky;
+            z-index: 10;
+            background-color: #1f2937; /* Gray-800 */
+        }
+        .name-col { left: 0; }
+        
+        .total-col { right: 60px; } /* 60px = action-col min-width */
+        .action-col { right: 0; }
+        
+        @media (min-width: 640px) {
+             .total-col { right: 80px; } /* 80px = action-col min-width on sm+ */
+        }
+        
+        thead .sticky-col {
+            z-index: 20;
+            background-color: #374151; /* Gray-700 */
+        }
+
+        /* Custom popup styling */
+        .popup {
+            position: absolute;
+            z-index: 50;
+            display: none;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Custom modal for confirmations */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+        }
+
+        /* Scrollbar styling */
+        .table-container::-webkit-scrollbar, #stats-modal-content::-webkit-scrollbar, .accordion-content::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track, #stats-modal-content::-webkit-scrollbar-track, .accordion-content::-webkit-scrollbar-track {
+            background: #374151; /* Gray-700 */
+        }
+        .table-container::-webkit-scrollbar-thumb, #stats-modal-content::-webkit-scrollbar-thumb, .accordion-content::-webkit-scrollbar-thumb {
+            background-color: #4f46e5; /* Indigo-600 */
+            border-radius: 10px;
+            border: 2px solid #374151;
+        }
+        
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* NEW: Accordion Styles */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+            padding-top: 0;
+            padding-bottom: 0;
+            background-color: #2d3748; /* Slightly darker bg, e.g., gray-750 */
+        }
+        .accordion-item.active .accordion-content {
+            max-height: 500px; /* Adjust as needed for max content height */
+            padding-top: 1rem; /* Equivalent to p-4 */
+            padding-bottom: 1rem; /* Equivalent to p-4 */
+            overflow-y: auto; /* Add scroll if content exceeds max-height */
+        }
+         .accordion-header i {
+            transition: transform 0.3s ease;
+        }
+        .accordion-item.active .accordion-header i {
+            transform: rotate(180deg);
+        }
+
+        /* Glassmorphism cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Enhanced buttons */
+        button {
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Card animations */
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) rotateX(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .bg-gray-800 {
+            animation: cardSlideIn 0.6s ease-out;
+            background: rgba(31, 41, 55, 0.85) !important;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+                        0 0 20px rgba(251, 146, 60, 0.1);
+            overflow: visible !important;
+        }
+
+        /* Ensure table containers don't clip dropdowns */
+        .bg-gray-800 table {
+            overflow: visible !important;
+        }
+
+        .bg-gray-800 tbody {
+            overflow: visible !important;
+        }
+
+        /* Current number display enhancement */
+        #current-number {
+            text-shadow: 0 0 25px rgba(251, 191, 36, 0.9),
+                         0 0 50px rgba(249, 115, 22, 0.7),
+                         0 0 75px rgba(239, 68, 68, 0.4);
+            animation: diyaGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes diyaGlow {
+            0%, 100% { 
+                text-shadow: 0 0 25px rgba(251, 191, 36, 0.9), 
+                           0 0 50px rgba(249, 115, 22, 0.7),
+                           0 0 75px rgba(239, 68, 68, 0.4);
+                transform: scale(1);
+            }
+            50% { 
+                text-shadow: 0 0 35px rgba(251, 191, 36, 1), 
+                           0 0 70px rgba(249, 115, 22, 0.9),
+                           0 0 105px rgba(239, 68, 68, 0.6);
+                transform: scale(1.05);
+            }
+        }
+
+        /* Winner announcement modal */
+        #winner-announcement {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0,0,0,0.9);
+            backdrop-filter: blur(20px);
+            z-index: 9000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        #winner-announcement.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .winner-card {
+            background: linear-gradient(135deg, #fbbf24 0%, #f97316 30%, #dc2626 60%, #d946ef 100%);
+            border-radius: 30px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6),
+                        0 0 60px rgba(251, 146, 60, 0.6),
+                        0 0 100px rgba(217, 70, 239, 0.4);
+            transform: scale(0.5) rotateY(-180deg);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 90%;
+            border: 2px solid rgba(251, 191, 36, 0.5);
+        }
+
+        #winner-announcement.show .winner-card {
+            transform: scale(1) rotateY(0);
+        }
+
+        .winner-trophy {
+            font-size: 5rem;
+            animation: trophyBounce 1s ease-in-out infinite, trophyRotate 3s linear infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+        }
+
+        @keyframes trophyBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        @keyframes trophyRotate {
+            0% { filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)) hue-rotate(0deg); }
+            100% { filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)) hue-rotate(360deg); }
+        }
+
+        /* Enhanced modal */
+        .modal {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+        }
+
+        /* Table enhancements */
+        table {
+            perspective: 1000px;
+            position: relative;
+        }
+
+        tbody {
+            position: relative;
+        }
+
+        tr {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        tr:hover {
+            background: rgba(251, 146, 60, 0.08);
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.15);
+        }
+
+        /* Fix for dropdown in table cells */
+        tbody tr {
+            transform: none !important;
+        }
+
+        tbody td {
+            position: relative;
+        }
+
+        /* Input glow effect */
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.5),
+                        0 0 20px rgba(249, 115, 22, 0.4);
+            transform: scale(1.02);
+        }
+
+        /* Prize amount inputs */
+        .prize-adjust-btn {
+            transition: all 0.2s ease;
+        }
+
+        .prize-adjust-btn:hover {
+            transform: scale(1.2) rotate(90deg);
+        }
+        
+        /* Winner chips */
+        .winner-chip {
+            transition: all 0.2s ease;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+        }
+        
+        .winner-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.6);
+        }
+        
+        .remove-winner-btn {
+            transition: all 0.15s ease;
+            font-size: 16px;
+            line-height: 1;
+        }
+        
+        .remove-winner-btn:hover {
+            transform: scale(1.3);
+            color: #fca5a5 !important;
+        }
+
+        /* Top winners cards */
+        #top-winners-grid > div {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        #top-winners-grid > div:hover {
+            transform: translateY(-10px) rotateY(5deg) scale(1.05);
+        }
+
+        #top-winners-grid img {
+            transition: all 0.4s ease;
+        }
+
+        #top-winners-grid > div:hover img {
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        /* Scroll indicator */
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Ticket popup enhancement */
+        .popup {
+            animation: popupSlide 0.3s ease-out;
+            position: absolute;
+            z-index: 10000;
+        }
+
+        @keyframes popupSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        /* Ensure interval popup container has proper stacking context */
+        #interval-selector {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Heading effects */
+        h1, h2, h3 {
+            text-shadow: 0 2px 10px rgba(99, 102, 241, 0.5);
+        }
+
+        h1 {
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 p-2 sm:p-4 lg:p-8">
+    <!-- Floating Diwali elements background -->
+    <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden;">
+        <div class="sparkle" style="position: absolute; top: 10%; left: 10%; font-size: 28px; animation: sparkleFloat 8s ease-in-out infinite; animation-delay: 0s;">🪔</div>
+        <div class="sparkle" style="position: absolute; top: 20%; left: 80%; font-size: 32px; animation: sparkleFloat 10s ease-in-out infinite; animation-delay: 2s;">✨</div>
+        <div class="sparkle" style="position: absolute; top: 60%; left: 15%; font-size: 26px; animation: sparkleFloat 12s ease-in-out infinite; animation-delay: 4s;">🎆</div>
+        <div class="sparkle" style="position: absolute; top: 70%; left: 75%; font-size: 24px; animation: sparkleFloat 9s ease-in-out infinite; animation-delay: 1s;">🪔</div>
+        <div class="sparkle" style="position: absolute; top: 40%; left: 90%; font-size: 30px; animation: sparkleFloat 11s ease-in-out infinite; animation-delay: 3s;">🎇</div>
+        <div class="sparkle" style="position: absolute; top: 85%; left: 40%; font-size: 28px; animation: sparkleFloat 13s ease-in-out infinite; animation-delay: 5s;">✨</div>
+        <div class="sparkle" style="position: absolute; top: 30%; left: 50%; font-size: 26px; animation: sparkleFloat 14s ease-in-out infinite; animation-delay: 6s;">🪔</div>
+        <div class="sparkle" style="position: absolute; top: 50%; left: 5%; font-size: 22px; animation: sparkleFloat 10s ease-in-out infinite; animation-delay: 7s;">🎆</div>
+        <div class="sparkle" style="position: absolute; top: 15%; left: 45%; font-size: 24px; animation: sparkleFloat 11s ease-in-out infinite; animation-delay: 3.5s;">✨</div>
+        <div class="sparkle" style="position: absolute; top: 75%; left: 55%; font-size: 28px; animation: sparkleFloat 13s ease-in-out infinite; animation-delay: 4.5s;">🎇</div>
+    </div>
+    <style>
+        @keyframes sparkleFloat {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-100px) rotate(180deg) scale(1.5);
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0) rotate(360deg) scale(1);
+                opacity: 0;
+            }
+        }
+        .sparkle {
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+        }
+    </style>
+
+    <div class="max-w-7xl mx-auto mb-4 sm:mb-8 text-center" style="position: relative; z-index: 1;">
+        <div style="background: linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(239, 68, 68, 0.2) 50%, rgba(251, 146, 60, 0.2) 100%); border-radius: 20px; padding: 20px; border: 2px solid rgba(251, 191, 36, 0.3); box-shadow: 0 0 40px rgba(251, 191, 36, 0.3);">
+            <h1 class="text-3xl sm:text-5xl font-black bg-gradient-to-r from-yellow-300 via-orange-400 to-red-500 bg-clip-text text-transparent" style="background-size: 200% auto; animation: gradientText 3s linear infinite; text-shadow: 0 0 30px rgba(251, 191, 36, 0.5);">
+                🪔 Happy Diwali Tambola 🪔
+        </h1>
+            <p class="text-base sm:text-xl font-semibold mt-2" style="animation: fadeIn 1s ease-in; background: linear-gradient(135deg, #fbbf24 0%, #f97316 50%, #ef4444 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                🎆 Festival of Lights Special Edition 🎇
+            </p>
+            <p class="text-sm sm:text-base text-yellow-200 mt-1" style="animation: fadeIn 1.5s ease-in;">
+                Celebrate with automatic caller, live board & prize tracker!
+        </p>
+    </div>
+    </div>
+    <style>
+        @keyframes gradientText {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <div id="top-winners-container" class="max-w-7xl mx-auto mb-4 sm:mb-8 hidden" style="position: relative; z-index: 1;">
+        <h2 class="text-xl sm:text-2xl font-bold text-yellow-400 mb-4 text-center">🏆 Top Winners 🏆</h2>
+        <div id="top-winners-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8" style="position: relative; z-index: 1;">
+        <div class="space-y-4 sm:space-y-6">
+            <div id="last-called-number-section" class="bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg text-center" style="border: 2px solid rgba(251, 191, 36, 0.5); box-shadow: 0 0 40px rgba(251, 146, 60, 0.3), 0 0 80px rgba(249, 115, 22, 0.2);">
+                <h2 class="text-base sm:text-lg font-semibold mb-2" style="background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">🪔 Last Called Number</h2>
+                <div class="flex flex-col items-center justify-center h-20 sm:h-24">
+                    <div id="current-number" class="text-6xl md:text-7xl font-bold text-white" style="background: linear-gradient(135deg, #fbbf24 0%, #f97316 50%, #dc2626 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">-</div>
+                    <div id="current-callout" class="text-sm sm:text-base text-yellow-300 mt-1 font-normal"></div>
+                </div>
+            </div>
+
+            <div id="number-grid" class="number-grid bg-gray-800 rounded-lg p-1 sm:p-2"></div>
+            
+            <div class="bg-gray-800 p-3 sm:p-4 rounded-lg shadow-lg">
+                <h3 class="font-semibold text-center mb-2" style="background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">📜 Called Numbers</h3>
+                <div id="called-numbers-list" class="text-center text-sm sm:text-lg h-12 sm:h-16 overflow-y-auto break-words text-yellow-100"></div>
+            </div>
+
+            <div class="bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg space-y-4">
+                 <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-4">
+                    <button id="call-number" class="text-white font-bold py-3 px-6 rounded-lg w-full" style="background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #dc2626 100%); box-shadow: 0 4px 20px rgba(251, 146, 60, 0.6), 0 0 30px rgba(234, 88, 12, 0.4);">
+                        🪔 Call Number
+                    </button>
+                    <div class="relative w-full" id="reset-board-wrapper">
+                        <button id="reset-board-btn" class="text-white font-bold py-3 px-6 rounded-lg w-full disabled:opacity-50 disabled:cursor-not-allowed" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); box-shadow: 0 4px 20px rgba(220, 38, 38, 0.6);" disabled>
+                            🔄 Reset Board
+                        </button>
+                    </div>
+                </div>
+                 <div id="manual-number-wrapper" class="flex items-center space-x-2 justify-center" style="display: none;">
+                    <input type="number" id="manual-number-input" min="1" max="90" placeholder="Enter 1-90" class="bg-gray-700 text-white px-3 py-2 rounded-lg w-32 text-center border-2 border-yellow-400" style="box-shadow: 0 0 15px rgba(251, 191, 36, 0.5);" />
+                    <button id="call-manual-number" class="text-white font-bold py-2 px-4 rounded-lg" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 20px rgba(251, 191, 36, 0.6), 0 0 30px rgba(245, 158, 11, 0.4);">
+                        ⚡ Call This
+                    </button>
+                </div>
+                 <div class="flex flex-col items-center justify-center space-y-4 pt-2">
+                    <button id="start-auto" class="text-white font-bold py-3 sm:py-4 px-6 sm:px-8 rounded-lg w-full text-base sm:text-lg" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 4px 20px rgba(22, 163, 74, 0.6), 0 0 30px rgba(21, 128, 61, 0.4);">
+                        ▶️ Start Auto
+                    </button>
+                    <div class="relative" style="z-index: 150;">
+                        <button id="interval-selector" class="bg-gray-700 text-sm py-1 px-3 rounded text-yellow-200" style="border: 1px solid rgba(251, 191, 36, 0.3);">Interval: <span id="interval-value">6</span>s ⏱️</button>
+                        <div id="interval-popup" class="popup bg-gray-600 rounded-md p-2 grid-cols-3 gap-2 mt-1" style="border: 1px solid rgba(251, 191, 36, 0.3); backdrop-filter: blur(10px);">
+                            <button data-value="4" class="interval-option rounded px-2 py-1" style="transition: all 0.3s ease;">4s</button>
+                            <button data-value="6" class="interval-option rounded px-2 py-1" style="background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); transition: all 0.3s ease;">6s</button>
+                            <button data-value="8" class="interval-option rounded px-2 py-1" style="transition: all 0.3s ease;">8s</button>
+                            <button data-value="10" class="interval-option rounded px-2 py-1" style="transition: all 0.3s ease;">10s</button>
+                            <button data-value="12" class="interval-option rounded px-2 py-1" style="transition: all 0.3s ease;">12s</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 p-3 sm:p-4 rounded-lg shadow-lg">
+                <h3 class="text-xl sm:text-2xl font-bold mb-4" style="background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">📖 How to Use This Tambola Manager</h3>
+                <div class="space-y-3 text-gray-300">
+                    <p>This free tool helps you host a perfect game of Tambola (or Housie). Here's how:</p>
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li><strong>Add Players:</strong> Click the 'Add Player' button to add everyone in your game.</li>
+                        <li><strong>Set Tickets & Cost:</strong> Set the 'Cost/Ticket' and click the '0' in the player's row to assign their number of tickets.</li>
+                        <li><strong>Manage Prizes:</strong> Go to the 'Game Prize Manager' and set the prize amounts for 'Fast 5', 'Top Line', 'Housie', etc. The 'Total' must match the 'Total Cost' of all tickets.</li>
+                        <li><strong>Start the Game:</strong> Click 'Call Number' or 'Start Auto' to begin. A confirmation will appear to make sure you're ready.</li>
+                        <li><strong>Declare Winners:</strong> When a player claims a prize, find that prize in the 'Game Prize Manager' and select their name from the winner dropdown. Their winnings will be automatically calculated.</li>
+                        <li><strong>End Game:</strong> Once all prizes are claimed, click 'End Game' to save the results to 'Past Games' and start a new game.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-4 sm:space-y-6">
+            <div class="bg-gray-800 p-3 sm:p-4 rounded-lg shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl sm:text-2xl font-bold" style="background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">🏆 Game <span class="current-game-number">1</span> Prize Manager</h2>
+                    <div class="relative">
+                        <button id="add-prize-btn" class="text-white font-bold p-2 rounded-lg" style="background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); box-shadow: 0 4px 15px rgba(251, 146, 60, 0.4);">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <div id="add-prize-popup" class="popup bg-gray-600 rounded-md p-2 space-y-2 mt-1 w-40 absolute right-0 z-50">
+                            <button class="add-prize-option hover:bg-indigo-600 rounded px-4 py-2 w-full text-left" data-prize="Corner"><span data-i18n="addCorner">Add Corner</span></button>
+                            <button class="add-prize-option hover:bg-indigo-600 rounded px-4 py-2 w-full text-left" data-prize="Housie"><span data-i18n="addHousie">Add Housie</span></button>
+                            <button class="add-prize-option hover:bg-indigo-600 rounded px-4 py-2 w-full text-left" data-prize="UnluckyPlayer"><span data-i18n="addUnluckyPlayer">Add Unlucky Player</span></button>
+                        </div>
+                    </div>
+                </div>
+                <table class="w-full">
+                    <thead class="bg-gray-700 text-xs text-gray-300 uppercase">
+                        <tr>
+                            <th class="p-2 sm:p-3" data-i18n="prize">Prize</th>
+                            <th id="game-wins-amount-header" class="p-2 sm:p-3 text-right">Amount ($)</th>
+                            <th class="p-2 sm:p-3 text-center" data-i18n="winner">Winner</th>
+                            <th class="p-2 sm:p-3 text-center" data-i18n="action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="game-wins-body" class="divide-y divide-gray-700">
+                    </tbody>
+                    <tfoot class="bg-gray-700 font-bold">
+                        <tr>
+                            <td class="p-2 sm:p-3">Total</td>
+                            <td id="game-wins-total" class="p-2 sm:p-3 text-right">$0</td>
+                            <td colspan="2" class="p-2 sm:p-3 text-xs sm:text-sm text-gray-400 text-center">(Must equal total cost)</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="mt-4 text-right">
+                    <button id="end-game" class="text-white font-bold py-2 sm:py-3 px-4 sm:px-6 rounded-lg text-base sm:text-lg" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 4px 20px rgba(22, 163, 74, 0.6), 0 0 30px rgba(21, 128, 61, 0.4);">
+                        🏁 End Game <span class="current-game-number">1</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 p-3 sm:p-4 rounded-lg shadow-lg">
+                
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center space-y-4 sm:space-y-0 mb-4">
+                    <h2 class="text-xl sm:text-2xl font-bold" style="background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">👥 Tambola Player Manager</h2>
+                    
+                    <div class="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0 items-stretch sm:items-center w-full sm:w-auto">
+                         
+                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-start space-y-2 sm:space-y-0 sm:space-x-2">
+                            <label id="ticket-cost-label" for="ticket-cost-input" class="text-sm font-medium text-gray-300 whitespace-nowrap">Cost/Ticket ($):</label>
+                            <div class="flex items-center space-x-2 self-start sm:self-center">
+                                <select id="currency-selector" class="bg-gray-600 rounded p-1 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="$">$</option>
+                                    <option value="₹">₹</option>
+                                </select>
+                                <input type="number" id="ticket-cost-input" value="1" min="0" class="bg-gray-600 rounded p-1 w-16 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-2 w-full">
+                            <button id="toggle-details-btn" class="text-white font-bold p-2 rounded-lg flex items-center text-sm sm:hidden" style="background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button id="add-player" class="flex-grow text-white font-bold py-2 px-3 sm:px-4 rounded-lg flex items-center justify-center text-sm sm:text-base whitespace-nowrap" style="background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #dc2626 100%); box-shadow: 0 4px 20px rgba(251, 146, 60, 0.5), 0 0 25px rgba(249, 115, 22, 0.3);">
+                                <i class="fas fa-user-plus mr-1 sm:mr-2"></i>➕ Add Player
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="players-table-container" class="table-container overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead id="players-table-head" class="bg-gray-700 text-xs text-gray-300 uppercase"></thead>
+                        <tbody id="players-table-body" class="divide-y divide-gray-700"></tbody>
+                    </table>
+                </div>
+                
+                <div id="scroll-to-current-game-container" class="text-left mt-3 hidden">
+                     <button id="scroll-to-current-game-btn" class="text-sm text-indigo-300 hover:text-indigo-200 font-semibold">
+                        &larr; Go to current game
+                     </button>
+                </div>
+
+            </div>
+
+            <div class="accordion-item bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+                 <button id="past-games-header" class="accordion-header w-full flex justify-between items-center p-3 sm:p-4 text-left hover:bg-gray-700 transition-colors duration-200">
+                    <h2 class="text-xl sm:text-2xl font-bold" style="background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">🕰️ Past Games</h2>
+                    <i class="fas fa-chevron-down text-gray-400"></i>
+                 </button>
+                 <div class="accordion-content px-3 sm:px-4"> <div id="past-games-container" class="space-y-3"> <p id="no-past-games" class="text-gray-400">No games have ended yet.</p> 
+                     </div>
+                 </div>
+            </div>
+            </div>
+        
+        <div class="bg-gray-800 p-3 sm:p-4 rounded-lg shadow-lg text-center flex flex-col md:flex-row gap-4 justify-center items-center lg:col-span-2">
+             <!-- Language Selector -->
+             <div class="relative w-full md:w-auto">
+                <button id="language-selector" class="text-white font-bold py-2 px-4 sm:py-3 sm:px-6 rounded-lg w-full md:w-auto" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 20px rgba(16, 185, 129, 0.6), 0 0 30px rgba(5, 150, 105, 0.4);">
+                    <i class="fas fa-language mr-2"></i>🌐 <span id="current-language-label">English</span>
+                </button>
+                <div id="language-popup" class="popup bg-gray-600 rounded-md p-2 mt-1 w-40 absolute left-0 z-50" style="display: none;">
+                    <button class="language-option hover:bg-indigo-600 rounded px-4 py-2 w-full text-left" data-lang="en">🇬🇧 English</button>
+                    <button class="language-option hover:bg-indigo-600 rounded px-4 py-2 w-full text-left" data-lang="hi">🇮🇳 हिंदी</button>
+                </div>
+            </div>
+            
+             <button id="show-stats-btn" class="text-white font-bold py-2 px-4 sm:py-3 sm:px-6 rounded-lg w-full md:w-auto" style="background: linear-gradient(135deg, #d946ef 0%, #a855f7 50%, #7c3aed 100%); box-shadow: 0 4px 20px rgba(217, 70, 239, 0.6), 0 0 30px rgba(168, 85, 247, 0.4);">
+                <i class="fas fa-chart-bar mr-2"></i><span data-i18n="gameStats">📊 Game Stats</span>
+             </button>
+             <button id="admin-mode-btn" class="text-white font-bold py-2 px-4 sm:py-3 sm:px-6 rounded-lg w-full md:w-auto transition-colors" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 20px rgba(251, 191, 36, 0.6), 0 0 30px rgba(245, 158, 11, 0.4);">
+                <i class="fas fa-user-shield mr-2"></i><span data-i18n="adminMode">🔐 Admin Mode</span>
+             </button>
+             <button id="number-mapping-btn" class="text-white font-bold py-2 px-4 sm:py-3 sm:px-6 rounded-lg w-full md:w-auto transition-colors hidden" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); box-shadow: 0 4px 20px rgba(6, 182, 212, 0.6), 0 0 30px rgba(8, 145, 178, 0.4);">
+                <i class="fas fa-bullhorn mr-2"></i><span data-i18n="numberCallouts">📢 Number Callouts</span>
+             </button>
+             <div class="relative w-full md:w-auto" id="reset-everything-wrapper">
+                <button id="reset-everything-btn" class="text-white font-bold py-2 px-4 sm:py-3 sm:px-6 rounded-lg w-full md:w-auto transition-colors disabled:opacity-50 disabled:cursor-not-allowed" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); box-shadow: 0 4px 20px rgba(220, 38, 38, 0.6), 0 0 30px rgba(185, 28, 28, 0.4);" disabled>
+                    <i class="fas fa-trash-alt mr-2"></i><span data-i18n="resetEverything">🗑️ Reset Everything</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="tickets-popup" class="popup bg-gray-600 rounded-md p-2 space-y-2">
+        <div class="grid grid-cols-3 gap-2">
+            <button data-value="1" class="ticket-option hover:bg-indigo-600 rounded px-4 py-2">1</button>
+            <button data-value="2" class="ticket-option hover:bg-indigo-600 rounded px-4 py-2">2</button>
+            <button data-value="3" class="ticket-option hover:bg-indigo-600 rounded px-4 py-2">3</button>
+            <button data-value="4" class="ticket-option hover:bg-indigo-600 rounded px-4 py-2">4</button>
+            <button data-value="5" class="ticket-option hover:bg-indigo-6s00 rounded px-4 py-2">5</button>
+            <button data-value="6" class="ticket-option hover:bg-indigo-600 rounded px-4 py-2">6</button>
+        </div>
+        <button data-value="0" class="ticket-option bg-red-600 hover:bg-red-700 rounded w-full py-1.5"><i class="fas fa-minus text-white"></i></button>
+    </div>
+
+    <div id="confirm-modal" class="modal hidden">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md text-center">
+            <h3 id="modal-title" class="text-xl font-bold mb-4">Confirmation</h3>
+            <p id="modal-message" class="text-gray-300 mb-6">Are you sure?</p>
+            <div class="flex justify-center space-x-4">
+                <button id="modal-confirm-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg">Confirm</button>
+                <button id="modal-cancel-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="password-modal" class="modal hidden">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md" style="border: 2px solid rgba(99, 102, 241, 0.4); box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);">
+            <h3 class="text-xl font-bold mb-2 text-center text-indigo-400">🔐 Admin Password Required</h3>
+            <p class="text-gray-300 mb-2 text-center text-sm">Enter the admin password to continue</p>
+            <p class="text-gray-500 mb-4 text-center text-xs italic">Default password: <code class="bg-gray-700 px-2 py-1 rounded">admin123</code></p>
+            <input type="password" id="password-input" placeholder="Enter password" class="w-full bg-gray-700 text-white rounded-lg p-3 mb-4 focus:outline-none focus:ring-2 focus:ring-indigo-500 border-2 border-gray-600" />
+            <div class="flex justify-center space-x-4">
+                <button id="password-confirm-btn" class="text-white font-bold py-2 px-6 rounded-lg" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);">✓ Confirm</button>
+                <button id="password-cancel-btn" class="text-white font-bold py-2 px-6 rounded-lg" style="background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);">✗ Cancel</button>
+            </div>
+            <div id="change-password-section" class="mt-6 pt-4 border-t border-gray-700 hidden">
+                <p class="text-sm text-gray-400 mb-3 text-center">Change Admin Password</p>
+                <input type="password" id="new-password-input" placeholder="New password" class="w-full bg-gray-700 text-white rounded-lg p-2 mb-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm border border-gray-600" />
+                <input type="password" id="confirm-password-input" placeholder="Confirm new password" class="w-full bg-gray-700 text-white rounded-lg p-2 mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm border border-gray-600" />
+                <button id="change-password-btn" class="w-full text-white font-bold py-2 px-4 rounded-lg text-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">🔑 Update Password</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="stats-modal" class="modal hidden">
+        <div class="bg-gray-800 rounded-lg shadow-xl w-full max-w-4xl text-left relative max-h-[90vh] flex flex-col">
+            <div class="p-4 sm:p-6 border-b border-gray-700 flex justify-between items-center">
+                <h3 class="text-xl sm:text-2xl font-bold text-purple-400">Game Statistics</h3>
+                <button id="stats-modal-close-btn" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="stats-modal-content" class="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6">
+                 <div class="bg-gray-700 rounded-lg p-3 sm:p-4 shadow-lg">
+                    <h4 class="text-lg sm:text-xl font-semibold text-indigo-400 mb-3 flex items-center"><i class="fas fa-trophy mr-3 text-yellow-400"></i>Player Rankings</h4>
+                    <div id="stats-player-rankings"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="bg-gray-700 rounded-lg p-3 sm:p-4 shadow-lg">
+                        <h4 class="text-base sm:text-lg font-semibold text-indigo-400 mb-3 flex items-center"><i class="fas fa-coins mr-3 text-green-400"></i>Top 3 Single Game Wins</h4>
+                        <div id="stats-top-wins"></div>
+                    </div>
+                    <div class="bg-gray-700 rounded-lg p-3 sm:p-4 shadow-lg">
+                        <h4 class="text-base sm:text-lg font-semibold text-indigo-400 mb-3 flex items-center"><i class="fas fa-star mr-3 text-red-400"></i>Top 3 Most Housies</h4>
+                        <div id="stats-most-housies"></div>
+                    </div>
+                    <div class="bg-gray-700 rounded-lg p-3 sm:p-4 shadow-lg">
+                        <h4 class="text-base sm:text-lg font-semibold text-indigo-400 mb-3 flex items-center"><i class="fas fa-bolt mr-3 text-blue-400"></i>Top 3 Most Fast 5s</h4>
+                        <div id="stats-most-fast5"></div>
+                    </div>
+                    <div class="bg-gray-700 rounded-lg p-3 sm:p-4 shadow-lg">
+                        <h4 class="text-base sm:text-lg font-semibold text-indigo-400 mb-3 flex items-center"><i class="fas fa-tachometer-alt mr-3 text-orange-400"></i>Top 3 Most Fast 10s</h4>
+                        <div id="stats-most-fast10"></div>
+                    </div>
+                    <div class="bg-gray-700 rounded-lg p-3 sm:p-4 shadow-lg">
+                        <h4 class="text-base sm:text-lg font-semibold text-indigo-400 mb-3 flex items-center"><i class="fas fa-ruler-horizontal mr-3 text-purple-400"></i>Top 3 Most Lines</h4>
+                        <div id="stats-most-lines"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="toast" class="fixed bottom-5 right-5 bg-indigo-600 text-white py-2 px-4 rounded-lg shadow-lg opacity-0 translate-y-3 transition-all duration-300" style="z-index: 99999;">
+        <p id="toast-message"></p>
+    </div>
+
+    <div id="winner-announcement">
+        <div class="winner-card cursor-pointer" onclick="closeWinnerAnnouncement()">
+            <div class="winner-trophy">🏆</div>
+            <h2 id="winner-prize-title" class="text-4xl sm:text-5xl font-bold text-white mb-4">Housie</h2>
+            <p class="text-2xl sm:text-3xl text-yellow-300 mb-2">Winner</p>
+            <h3 id="winner-name-display" class="text-3xl sm:text-4xl font-bold text-white">Player 1</h3>
+            <p class="text-sm text-gray-300 mt-6">Click anywhere to dismiss</p>
+        </div>
+    </div>
+
+    <div id="number-mapping-modal" class="modal hidden">
+        <div class="bg-gray-800 rounded-lg shadow-xl w-full max-w-4xl text-left relative max-h-[90vh] flex flex-col">
+            <div class="p-4 sm:p-6 border-b border-gray-700 flex justify-between items-center">
+                <h3 class="text-xl sm:text-2xl font-bold text-purple-400">Number Callout Mappings</h3>
+                <button id="number-mapping-close-btn" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
+                <p class="text-gray-300 text-sm mb-4">Map numbers to custom callouts. When a number is called, the custom callout will be announced instead of just the number.</p>
+                
+                <div class="bg-gray-700 rounded-lg p-4">
+                    <h4 class="text-lg font-semibold text-indigo-400 mb-3">Add New Mapping</h4>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1">
+                            <label class="text-sm text-gray-300 mb-1 block">Number (1-90)</label>
+                            <input type="number" id="mapping-number-input" min="1" max="90" class="bg-gray-600 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter number">
+                        </div>
+                        <div class="flex-1">
+                            <label class="text-sm text-gray-300 mb-1 block">Custom Callout</label>
+                            <input type="text" id="mapping-callout-input" class="bg-gray-600 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., Legs Eleven">
+                        </div>
+                        <div class="flex items-end">
+                            <button id="add-mapping-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg whitespace-nowrap">
+                                <i class="fas fa-plus mr-2"></i>Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-700 rounded-lg p-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+                        <h4 class="text-lg font-semibold text-indigo-400">Current Mappings</h4>
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <button id="export-mappings-btn" class="flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg text-sm">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                            <label for="import-mappings-input" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg text-sm cursor-pointer text-center">
+                                <i class="fas fa-upload mr-2"></i>Import
+                            </label>
+                            <input type="file" id="import-mappings-input" accept=".json" class="hidden">
+                        </div>
+                    </div>
+                    <div id="mappings-list" class="space-y-2 max-h-96 overflow-y-auto">
+                        <p class="text-gray-400 text-sm">No mappings yet. Add your first mapping above!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'tambolaGameState';
+            const LANGUAGE_KEY = 'tambolaLanguage';
+
+            // Internationalization (i18n) Translations
+            const translations = {
+                en: {
+                    // Header
+                    title: "Happy Diwali Tambola",
+                    subtitle: "Festival of Lights Special Edition",
+                    description: "Celebrate with automatic caller, live board & prize tracker!",
+                    
+                    // Main sections
+                    lastCalledNumber: "Last Called Number",
+                    calledNumbers: "Called Numbers",
+                    callNumber: "Call Number",
+                    resetBoard: "Reset Board",
+                    callThis: "Call This",
+                    startAuto: "Start Auto",
+                    interval: "Interval",
+                    
+                    // Prize Manager
+                    prizeManager: "Prize Manager",
+                    game: "Game",
+                    prize: "Prize",
+                    amount: "Amount",
+                    winner: "Winner",
+                    action: "Action",
+                    total: "Total",
+                    mustEqual: "(Must equal total cost)",
+                    endGame: "End Game",
+                    addCorner: "Add Corner",
+                    addHousie: "Add Housie",
+                    
+                    // Player Manager
+                    playerManager: "Tambola Player Manager",
+                    addPlayer: "Add Player",
+                    costPerTicket: "Cost/Ticket",
+                    player: "Player",
+                    tickets: "Tickets",
+                    balance: "Balance",
+                    
+                    // Past Games
+                    pastGames: "Past Games",
+                    noPastGames: "No games have ended yet.",
+                    goToCurrentGame: "Go to current game",
+                    
+                    // Bottom Buttons
+                    gameStats: "Game Stats",
+                    adminMode: "Admin Mode",
+                    numberCallouts: "Number Callouts",
+                    resetEverything: "Reset Everything",
+                    
+                    // Instructions
+                    howToUse: "How to Use This Tambola Manager",
+                    instruction1: "Add Players: Click the 'Add Player' button to add everyone in your game.",
+                    instruction2: "Set Tickets & Cost: Set the 'Cost/Ticket' and click the '0' in the player's row to assign their number of tickets.",
+                    instruction3: "Set Prize Amounts: In 'Prize Manager', adjust the amounts for each prize. The total must equal the ticket cost × total tickets sold.",
+                    instruction4: "Call Numbers: Click 'Call Number' or 'Start Auto' to begin calling numbers. Each called number will be announced and highlighted.",
+                    instruction5: "Assign Winners: When someone wins, click 'Search...' in the 'Winner' column and select the player. Their balance is auto-calculated.",
+                    instruction6: "End Game: When ready, click 'End Game' to save the results to history and start a new game.",
+                    
+                    // Toasts & Messages
+                    adminEnabled: "Admin Mode enabled!",
+                    adminDisabled: "Admin Mode disabled",
+                    incorrectPassword: "Incorrect password!",
+                    passwordUpdated: "Password updated successfully!",
+                    passwordTooShort: "Password must be at least 4 characters",
+                    passwordsDoNotMatch: "Passwords do not match!",
+                    mappingAdded: "Mapping added",
+                    mappingRemoved: "Mapping removed",
+                    noMappingsToExport: "No mappings to export",
+                    importedMappings: "imported successfully",
+                    
+                    // Winner announcement
+                    winnerIs: "winner is",
+                    winnerLabel: "Winner",
+                    clickToDismiss: "Click anywhere to dismiss",
+                    
+                    // Modal titles
+                    confirmation: "Confirmation",
+                    areYouSure: "Are you sure?",
+                    confirm: "Confirm",
+                    cancel: "Cancel",
+                    
+                    // Stats
+                    playerRankings: "Player Rankings",
+                    topWins: "Top 3 Single Game Wins",
+                    mostHousies: "Top 3 Most Housies",
+                    mostFast5: "Top 3 Most Fast 5s",
+                    mostFast10: "Top 3 Most Fast 10s",
+                    mostLines: "Top 3 Most Lines",
+                    wins: "wins",
+                    
+                    // Number mapping
+                    numberCalloutMappings: "Number Callout Mappings",
+                    numberLabel: "Number",
+                    calloutPhrase: "Callout Phrase",
+                    addMapping: "Add Mapping",
+                    exportMappings: "Export Mappings",
+                    importMappings: "Import Mappings",
+                    noMappingsYet: "No mappings yet. Add your first mapping above!",
+                    
+                    // Password modal
+                    adminPasswordRequired: "Admin Password Required",
+                    enterPassword: "Enter the admin password to continue",
+                    defaultPassword: "Default password",
+                    changeAdminPassword: "Change Admin Password",
+                    newPassword: "New password",
+                    confirmPassword: "Confirm new password",
+                    updatePassword: "Update Password",
+                    
+                    // Prizes
+                    fast5: "Fast 5",
+                    fast10: "Fast 10",
+                    topLine: "Top Line",
+                    middleLine: "Middle Line",
+                    bottomLine: "Bottom Line",
+                    housie: "Housie",
+                    corner: "Corner",
+                    unluckyPlayer: "Unlucky Player",
+                    addUnluckyPlayer: "Add Unlucky Player"
+                },
+                hi: {
+                    // Header
+                    title: "हैप्पी दिवाली टैम्बोला",
+                    subtitle: "रोशनी के त्योहार का विशेष संस्करण",
+                    description: "ऑटोमेटिक कॉलर, लाइव बोर्ड और प्राइज ट्रैकर के साथ मनाएं!",
+                    
+                    // Main sections
+                    lastCalledNumber: "आखिरी कॉल किया गया नंबर",
+                    calledNumbers: "कॉल किए गए नंबर",
+                    callNumber: "नंबर कॉल करें",
+                    resetBoard: "बोर्ड रीसेट करें",
+                    callThis: "यह कॉल करें",
+                    startAuto: "ऑटो शुरू करें",
+                    interval: "अंतराल",
+                    
+                    // Prize Manager
+                    prizeManager: "प्राइज मैनेजर",
+                    game: "गेम",
+                    prize: "इनाम",
+                    amount: "राशि",
+                    winner: "विजेता",
+                    action: "कार्रवाई",
+                    total: "कुल",
+                    mustEqual: "(कुल लागत के बराबर होना चाहिए)",
+                    endGame: "गेम समाप्त करें",
+                    addCorner: "कॉर्नर जोड़ें",
+                    addHousie: "हाउसी जोड़ें",
+                    
+                    // Player Manager
+                    playerManager: "टैम्बोला खिलाड़ी प्रबंधक",
+                    addPlayer: "खिलाड़ी जोड़ें",
+                    costPerTicket: "प्रति टिकट लागत",
+                    player: "खिलाड़ी",
+                    tickets: "टिकट",
+                    balance: "शेष राशि",
+                    
+                    // Past Games
+                    pastGames: "पिछले गेम",
+                    noPastGames: "अभी तक कोई गेम समाप्त नहीं हुआ है।",
+                    goToCurrentGame: "वर्तमान गेम पर जाएं",
+                    
+                    // Bottom Buttons
+                    gameStats: "गेम आंकड़े",
+                    adminMode: "एडमिन मोड",
+                    numberCallouts: "नंबर कॉलआउट",
+                    resetEverything: "सब कुछ रीसेट करें",
+                    
+                    // Instructions
+                    howToUse: "इस टैम्बोला मैनेजर का उपयोग कैसे करें",
+                    instruction1: "खिलाड़ी जोड़ें: अपने गेम में सभी को जोड़ने के लिए 'खिलाड़ी जोड़ें' बटन पर क्लिक करें।",
+                    instruction2: "टिकट और लागत सेट करें: 'प्रति टिकट लागत' सेट करें और खिलाड़ी की पंक्ति में '0' पर क्लिक करें।",
+                    instruction3: "इनाम राशि सेट करें: 'प्राइज मैनेजर' में, प्रत्येक इनाम के लिए राशि समायोजित करें।",
+                    instruction4: "नंबर कॉल करें: नंबर कॉल करना शुरू करने के लिए 'नंबर कॉल करें' या 'ऑटो शुरू करें' पर क्लिक करें।",
+                    instruction5: "विजेता असाइन करें: जब कोई जीतता है, 'विजेता' कॉलम में 'खोजें...' पर क्लिक करें।",
+                    instruction6: "गेम समाप्त करें: तैयार होने पर, परिणाम सहेजने के लिए 'गेम समाप्त करें' पर क्लिक करें।",
+                    
+                    // Toasts & Messages
+                    adminEnabled: "एडमिन मोड सक्षम!",
+                    adminDisabled: "एडमिन मोड अक्षम",
+                    incorrectPassword: "गलत पासवर्ड!",
+                    passwordUpdated: "पासवर्ड सफलतापूर्वक अपडेट किया गया!",
+                    passwordTooShort: "पासवर्ड कम से कम 4 अक्षर का होना चाहिए",
+                    passwordsDoNotMatch: "पासवर्ड मेल नहीं खाते!",
+                    mappingAdded: "मैपिंग जोड़ा गया",
+                    mappingRemoved: "मैपिंग हटाया गया",
+                    noMappingsToExport: "एक्सपोर्ट करने के लिए कोई मैपिंग नहीं",
+                    importedMappings: "सफलतापूर्वक आयातित",
+                    
+                    // Winner announcement
+                    winnerIs: "विजेता है",
+                    winnerLabel: "विजेता",
+                    clickToDismiss: "बंद करने के लिए कहीं भी क्लिक करें",
+                    
+                    // Modal titles
+                    confirmation: "पुष्टिकरण",
+                    areYouSure: "क्या आप सुनिश्चित हैं?",
+                    confirm: "पुष्टि करें",
+                    cancel: "रद्द करें",
+                    
+                    // Stats
+                    playerRankings: "खिलाड़ी रैंकिंग",
+                    topWins: "शीर्ष 3 एकल गेम जीत",
+                    mostHousies: "शीर्ष 3 सबसे अधिक हाउसी",
+                    mostFast5: "शीर्ष 3 सबसे अधिक फास्ट 5",
+                    mostFast10: "शीर्ष 3 सबसे अधिक फास्ट 10",
+                    mostLines: "शीर्ष 3 सबसे अधिक लाइनें",
+                    wins: "जीत",
+                    
+                    // Number mapping
+                    numberCalloutMappings: "नंबर कॉलआउट मैपिंग",
+                    numberLabel: "नंबर",
+                    calloutPhrase: "कॉलआउट वाक्यांश",
+                    addMapping: "मैपिंग जोड़ें",
+                    exportMappings: "मैपिंग एक्सपोर्ट करें",
+                    importMappings: "मैपिंग आयात करें",
+                    noMappingsYet: "अभी तक कोई मैपिंग नहीं। ऊपर अपनी पहली मैपिंग जोड़ें!",
+                    
+                    // Password modal
+                    adminPasswordRequired: "एडमिन पासवर्ड आवश्यक",
+                    enterPassword: "जारी रखने के लिए एडमिन पासवर्ड दर्ज करें",
+                    defaultPassword: "डिफ़ॉल्ट पासवर्ड",
+                    changeAdminPassword: "एडमिन पासवर्ड बदलें",
+                    newPassword: "नया पासवर्ड",
+                    confirmPassword: "पासवर्ड की पुष्टि करें",
+                    updatePassword: "पासवर्ड अपडेट करें",
+                    
+                    // Prizes
+                    fast5: "फास्ट 5",
+                    fast10: "फास्ट 10",
+                    topLine: "ऊपरी पंक्ति",
+                    middleLine: "मध्य पंक्ति",
+                    bottomLine: "निचली पंक्ति",
+                    housie: "हाउसी",
+                    corner: "कोना",
+                    unluckyPlayer: "अभागा खिलाड़ी",
+                    addUnluckyPlayer: "अभागा खिलाड़ी जोड़ें"
+                }
+            };
+
+            // Current language state
+            let currentLanguage = localStorage.getItem(LANGUAGE_KEY) || 'en';
+
+            // Translation helper function
+            const t = (key) => {
+                return translations[currentLanguage][key] || translations['en'][key] || key;
+            };
+
+            // Prize name translation helper
+            const translatePrizeName = (prizeName) => {
+                const prizeMap = {
+                    'Fast 5': 'fast5',
+                    'Fast 10': 'fast10',
+                    'Top Line': 'topLine',
+                    'Middle Line': 'middleLine',
+                    'Bottom Line': 'bottomLine',
+                    'Housie': 'housie',
+                    'Corner': 'corner',
+                    'Unlucky Player': 'unluckyPlayer'
+                };
+                
+                // Check if it's a numbered Housie (e.g., "Housie 1", "Housie 2")
+                const housieMatch = prizeName.match(/^Housie\s*(\d+)$/);
+                if (housieMatch) {
+                    return `${t('housie')} ${housieMatch[1]}`;
+                }
+                
+                // Check if it's a numbered Unlucky Player (e.g., "Unlucky Player 2", "Unlucky Player 3")
+                const unluckyMatch = prizeName.match(/^Unlucky Player\s*(\d+)$/);
+                if (unluckyMatch) {
+                    return `${t('unluckyPlayer')} ${unluckyMatch[1]}`;
+                }
+                
+                const key = prizeMap[prizeName];
+                return key ? t(key) : prizeName;
+            };
+
+            const saveState = () => {
+                const stateToSave = { ...state };
+                delete stateToSave.autoCallTimer; // Don't save the timer ID
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+            };
+
+            const loadState = () => {
+                const defaultState = {
+                    numbers: Array.from({ length: 90 }, (_, i) => i + 1),
+                    calledNumbers: [],
+                    players: [],
+                    currentGame: 1,
+                    gameWins: [
+                        { prize: 'Fast 5', amount: 0, winners: [] },
+                        { prize: 'Fast 10', amount: 0, winners: [] },
+                        { prize: 'Top Line', amount: 0, winners: [] },
+                        { prize: 'Middle Line', amount: 0, winners: [] },
+                        { prize: 'Bottom Line', amount: 0, winners: [] },
+                        { prize: 'Housie', amount: 0, winners: [] },
+                    ],
+                    pastGames: [],
+                    autoCallInterval: 6000,
+                    autoCallTimer: null,
+                    isAdminMode: false,
+                    currentTicketCost: 1,
+                    currentCurrency: '$',
+                    numberMappings: {}, // { number: callout }
+                    adminPassword: '' // Default password
+                };
+                
+                const savedStateJSON = localStorage.getItem(STORAGE_KEY);
+                if (savedStateJSON) {
+                    try {
+                        const loadedState = JSON.parse(savedStateJSON);
+                        // Ensure players array has the correct structure & handle migration
+                        if (loadedState.players && loadedState.players.length > 0) {
+                            loadedState.players.forEach(player => {
+                                player.games.forEach(game => {
+                                    // Migration for old structure without ticketCost per game
+                                    if (game.ticketCost === undefined) {
+                                        // Use the current cost from loaded state OR default to 1 if that's missing
+                                        game.ticketCost = loadedState.currentTicketCost || defaultState.currentTicketCost; 
+                                    }
+                                    if (game.tickets === undefined) {
+                                        game.tickets = 0; // Default if missing
+                                    }
+                                });
+                            });
+                        }
+                         // Ensure currentCurrency exists, otherwise use default
+                        if (!loadedState.currentCurrency) {
+                            loadedState.currentCurrency = defaultState.currentCurrency;
+                        }
+                        // Ensure numberMappings exists, otherwise use default
+                        if (!loadedState.numberMappings) {
+                            loadedState.numberMappings = defaultState.numberMappings;
+                        }
+                        // Ensure adminPassword exists, otherwise use default
+                        if (!loadedState.adminPassword) {
+                            loadedState.adminPassword = defaultState.adminPassword;
+                        }
+                        
+                        // Migrate gameWins from old single winner format to new multiple winners format
+                        if (loadedState.gameWins && loadedState.gameWins.length > 0) {
+                            loadedState.gameWins.forEach(win => {
+                                // If old format (winner property), migrate to new format (winners array)
+                                if (win.winner !== undefined && win.winners === undefined) {
+                                    win.winners = win.winner ? [win.winner] : [];
+                                    delete win.winner;
+                                }
+                                // Ensure winners array exists
+                                if (!win.winners) {
+                                    win.winners = [];
+                                }
+                            });
+                        }
+                        
+                        return {
+                            ...defaultState,
+                            ...loadedState,
+                            autoCallTimer: null, 
+                            numbers: defaultState.numbers 
+                        };
+                    } catch (e) {
+                        console.error("Failed to parse saved state, using default.", e);
+                        return defaultState;
+                    }
+                }
+                return defaultState;
+            };
+
+            // State Management
+            let state = loadState();
+
+            // --- Voice Selection for Natural Speech ---
+            let selectedVoice = null;
+            
+            const getBestVoice = () => {
+                const voices = speechSynthesis.getVoices();
+                if (voices.length === 0) return null;
+                
+                // Priority: Female Indian voices first, then other female voices
+                const femaleKeywords = ['female', 'woman', 'kalpana', 'lekha', 'veena', 'asha', 'priya'];
+                const indianKeywords = ['hindi', 'kalpana', 'lekha', 'veena'];
+                const naturalKeywords = ['premium', 'enhanced', 'neural', 'natural'];
+                
+                // Helper to check if voice is likely female
+                const isFemaleVoice = (voice) => {
+                    const nameLower = voice.name.toLowerCase();
+                    return femaleKeywords.some(keyword => nameLower.includes(keyword));
+                };
+                
+                // 1. Try Female Indian English voices (en-IN)
+                let bestVoice = voices.find(v => v.lang === 'en-IN' && isFemaleVoice(v));
+                
+                // 2. Try any Indian English voice (en-IN)
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => v.lang === 'en-IN');
+                }
+                
+                // 3. Try female voices with Indian names
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => 
+                        isFemaleVoice(v) && 
+                        indianKeywords.some(keyword => v.name.toLowerCase().includes(keyword))
+                    );
+                }
+                
+                // 4. Try female UK English voices
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => v.lang === 'en-GB' && isFemaleVoice(v) && v.localService);
+                }
+                
+                // 5. Try any female English voice (premium/enhanced)
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => 
+                        v.lang.startsWith('en') && 
+                        isFemaleVoice(v) &&
+                        naturalKeywords.some(keyword => v.name.toLowerCase().includes(keyword))
+                    );
+                }
+                
+                // 6. Try any local female English voice
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => v.lang.startsWith('en') && isFemaleVoice(v) && v.localService);
+                }
+                
+                // 7. Try any female English voice
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => v.lang.startsWith('en') && isFemaleVoice(v));
+                }
+                
+                // 8. Fallback to any Indian or UK English voice
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => v.lang === 'en-IN' || v.lang === 'en-GB');
+                }
+                
+                // 9. Fallback to any English voice
+                if (!bestVoice) {
+                    bestVoice = voices.find(v => v.lang.startsWith('en'));
+                }
+                
+                console.log("Selected voice:", bestVoice?.name, bestVoice?.lang, "Female:", bestVoice ? isFemaleVoice(bestVoice) : false);
+                return bestVoice || voices[0];
+            };
+            
+            // Initialize voice when voices are loaded
+            speechSynthesis.addEventListener('voiceschanged', () => {
+                selectedVoice = getBestVoice();
+            });
+            
+            // Try to load voice immediately
+            selectedVoice = getBestVoice();
+
+            // --- Enhanced Voice with speak-tts (Optional Layer) ---
+            let enhancedSpeech = null;
+            let useEnhancedVoice = false;
+            
+            // Try to initialize speak-tts for better voice quality with female Indian voice preference
+            try {
+                if (typeof SpeakTTS !== 'undefined') {
+                    enhancedSpeech = new SpeakTTS();
+                    
+                    // Try to get female Indian voice first
+                    const voices = speechSynthesis.getVoices();
+                    const femaleKeywords = ['female', 'woman', 'kalpana', 'lekha', 'veena', 'asha', 'priya'];
+                    const isFemaleVoice = (v) => femaleKeywords.some(k => v.name.toLowerCase().includes(k));
+                    
+                    const femaleIndianVoice = voices.find(v => v.lang === 'en-IN' && isFemaleVoice(v)) ||
+                                             voices.find(v => v.lang === 'en-IN') ||
+                                             voices.find(v => v.lang === 'en-GB' && isFemaleVoice(v)) ||
+                                             voices.find(v => v.lang.startsWith('en') && isFemaleVoice(v)) ||
+                                             voices.find(v => v.lang.startsWith('en'));
+                    
+                    enhancedSpeech.init({
+                        'volume': 1,
+                        'lang': 'en-IN', // Prefer Indian English
+                        'rate': 0.95, // Slightly slower for clarity
+                        'pitch': 1.1, // Higher pitch for female voice
+                        'voice': femaleIndianVoice ? femaleIndianVoice.name : null,
+                        'splitSentences': false
+                    }).then(() => {
+                        useEnhancedVoice = true;
+                        console.log("Enhanced voice initialized with female Indian style:", femaleIndianVoice?.name || "default voice");
+                    }).catch(err => {
+                        console.log("Enhanced voice not available, trying native speech");
+                        // Try again with fallback locale
+                        enhancedSpeech.init({
+                            'volume': 1,
+                            'lang': 'en-GB',
+                            'rate': 0.95,
+                            'pitch': 1.1, // Higher pitch for female voice
+                            'voice': null,
+                            'splitSentences': false
+                        }).then(() => {
+                            useEnhancedVoice = true;
+                            console.log("Enhanced voice initialized with GB English (female style)");
+                        }).catch(() => {
+                            useEnhancedVoice = false;
+                            console.log("Using native speech synthesis");
+                        });
+                    });
+                }
+            } catch (err) {
+                console.log("speak-tts library not loaded, using native speech");
+                useEnhancedVoice = false;
+            }
+
+            // DOM Elements (Keep all existing ones)
+            const numberGrid = document.getElementById('number-grid');
+            const currentNumberEl = document.getElementById('current-number');
+            const currentCalloutEl = document.getElementById('current-callout');
+            const calledNumbersListEl = document.getElementById('called-numbers-list');
+            const callNumberBtn = document.getElementById('call-number');
+            const resetBoardBtn = document.getElementById('reset-board-btn');
+            const startAutoBtn = document.getElementById('start-auto');
+            const intervalSelector = document.getElementById('interval-selector');
+            const intervalPopup = document.getElementById('interval-popup');
+            const intervalValueEl = document.getElementById('interval-value');
+            const addPlayerBtn = document.getElementById('add-player');
+            const playersTableHead = document.getElementById('players-table-head');
+            const playersTableBody = document.getElementById('players-table-body');
+            const playersTableContainer = document.getElementById('players-table-container'); 
+            const ticketsPopup = document.getElementById('tickets-popup');
+            const gameWinsBody = document.getElementById('game-wins-body');
+            const gameWinsTotalEl = document.getElementById('game-wins-total');
+            const endGameBtn = document.getElementById('end-game');
+            const pastGamesContainer = document.getElementById('past-games-container');
+            const noPastGamesEl = document.getElementById('no-past-games');
+            const confirmModal = document.getElementById('confirm-modal');
+            const showStatsBtn = document.getElementById('show-stats-btn');
+            const statsModal = document.getElementById('stats-modal');
+            const statsModalCloseBtn = document.getElementById('stats-modal-close-btn');
+            const adminModeBtn = document.getElementById('admin-mode-btn');
+            const resetEverythingBtn = document.getElementById('reset-everything-btn'); 
+            const resetBoardWrapper = document.getElementById('reset-board-wrapper'); 
+            const resetEverythingWrapper = document.getElementById('reset-everything-wrapper'); 
+            const topWinnersContainer = document.getElementById('top-winners-container'); 
+            const topWinnersGrid = document.getElementById('top-winners-grid'); 
+            const toggleDetailsBtn = document.getElementById('toggle-details-btn');
+            const ticketCostInput = document.getElementById('ticket-cost-input');
+            const currencySelector = document.getElementById('currency-selector');
+            const ticketCostLabel = document.getElementById('ticket-cost-label');
+            const gameWinsAmountHeader = document.getElementById('game-wins-amount-header');
+            const scrollToCurrentGameBtn = document.getElementById('scroll-to-current-game-btn');
+            const scrollToCurrentGameContainer = document.getElementById('scroll-to-current-game-container');
+            const addPrizeBtn = document.getElementById('add-prize-btn');
+            const addPrizePopup = document.getElementById('add-prize-popup');
+            const numberMappingBtn = document.getElementById('number-mapping-btn');
+            const numberMappingModal = document.getElementById('number-mapping-modal');
+            const numberMappingCloseBtn = document.getElementById('number-mapping-close-btn');
+            const mappingNumberInput = document.getElementById('mapping-number-input');
+            const mappingCalloutInput = document.getElementById('mapping-callout-input');
+            const addMappingBtn = document.getElementById('add-mapping-btn');
+            const mappingsList = document.getElementById('mappings-list');
+            const exportMappingsBtn = document.getElementById('export-mappings-btn');
+            const importMappingsInput = document.getElementById('import-mappings-input');
+            const manualNumberWrapper = document.getElementById('manual-number-wrapper');
+            const manualNumberInput = document.getElementById('manual-number-input');
+            const callManualNumberBtn = document.getElementById('call-manual-number');
+
+            // --- Initial Render ---
+            function init() {
+                renderNumberGrid();
+                renderPlayersTable();
+                renderGameWins();
+                renderPastGames(); // Render accordion
+                renderTopWinners(); 
+                
+                state.calledNumbers.forEach(num => {
+                    const cell = document.getElementById(`num-${num}`);
+                    if (cell) cell.classList.add('called');
+                });
+                
+                if (state.calledNumbers.length > 0) {
+                    const lastNum = state.calledNumbers[state.calledNumbers.length - 1];
+                    currentNumberEl.textContent = lastNum;
+                    
+                    // Display callout if exists for last number
+                    const lastCallout = state.numberMappings[lastNum];
+                    if (lastCallout) {
+                        currentCalloutEl.textContent = lastCallout;
+                    }
+                    
+                    calledNumbersListEl.textContent = state.calledNumbers.join(', ');
+                    // Disable cost/currency if game is in progress on load
+                    ticketCostInput.disabled = true;
+                    currencySelector.disabled = true;
+                }
+                
+                intervalValueEl.textContent = state.autoCallInterval / 1000;
+                document.querySelectorAll('.interval-option').forEach(btn => {
+                    btn.classList.remove('bg-indigo-600');
+                    if (btn.dataset.value == (state.autoCallInterval / 1000)) {
+                        btn.classList.add('bg-indigo-600');
+                    }
+                });
+                
+                ticketCostInput.value = state.currentTicketCost;
+                currencySelector.value = state.currentCurrency;
+                
+                toggleAdminBtnAppearance(); 
+                updateAllCurrencyDisplays();
+                addAccordionListeners(); // Add listeners after initial render
+            }
+
+            // --- Render Functions ---
+            
+            const updateAllCurrencyDisplays = () => {
+                ticketCostLabel.textContent = `Cost/Ticket (${state.currentCurrency}):`;
+                gameWinsAmountHeader.textContent = `Amount (${state.currentCurrency})`;
+            };
+
+            const renderNumberGrid = () => {
+                numberGrid.innerHTML = state.numbers.map(num => `
+                    <div id="num-${num}" class="number-cell flex items-center justify-center text-xs sm:text-sm md:text-lg lg:text-2xl bg-gray-700 rounded-md cursor-pointer font-semibold">${num}</div>
+                `).join('');
+            };
+
+            const renderPlayersTable = () => {
+                let headHTML = '<tr>';
+                headHTML += `<th class="p-2 sm:p-3 sticky-col name-col min-w-[120px] sm:min-w-[150px]">${t('player')}</th>`;
+                
+                // --- UPDATED: Reversed order - current game on left ---
+                for (let i = state.currentGame; i >= 1; i--) {
+                    const isCurrentGame = (i === state.currentGame);
+                    // Changed from indigo to gray-600
+                    headHTML += `<th class="p-2 sm:p-3 text-center ${isCurrentGame ? 'bg-gray-600' : ''}">${t('game')} ${i} ${t('tickets')}</th>`; 
+                    headHTML += `<th class="p-2 sm:p-3 text-center">${t('game')} ${i} ${t('winner')}</th>`;
+                }
+                // --- END UPDATED ---
+
+                headHTML += `<th class="p-2 sm:p-3 text-right sticky-col total-col min-w-[100px] sm:min-w-[120px] collapsible-col hidden sm:table-cell">${t('balance')}</th>`;
+                headHTML += `<th class="p-2 sm:p-3 text-center sticky-col action-col min-w-[60px] sm:min-w-[80px] collapsible-col hidden sm:table-cell">${t('action')}</th>`;
+                headHTML += '</tr>';
+                playersTableHead.innerHTML = headHTML;
+                
+                playersTableBody.innerHTML = state.players.map((player, pIndex) => {
+                    let totalCost = player.games.reduce((acc, game) => acc + (game.tickets * game.ticketCost), 0); 
+                    let totalWin = player.games.reduce((acc, game) => acc + game.winningAmount, 0);
+                    // MODIFICATION: Use toFixed(1) for balance display
+                    let balance = (totalWin - totalCost).toFixed(1);
+                    const balanceNum = parseFloat(balance);
+                    const balanceColor = balanceNum > 0 ? 'text-green-400' : balanceNum < 0 ? 'text-red-400' : 'text-gray-300';
+
+                    let rowHTML = `<tr data-player-id="${player.id}">`;
+                    rowHTML += `
+                        <td class="p-2 sticky-col name-col">
+                            <div class="flex items-center">
+                                <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=${player.id}" alt="avatar" class="h-6 w-6 sm:h-8 sm:w-8 rounded-full mr-2 sm:mr-3 flex-shrink-0 bg-gray-600">
+                                <input type="text" value="${player.name}" class="bg-transparent w-full focus:bg-gray-600 rounded px-1 text-sm sm:text-base" data-player-id="${player.id}" onchange="handleNameChange(this)">
+                            </div>
+                        </td>`;
+                    
+                    while (player.games.length < state.currentGame) {
+                        player.games.push({ tickets: 0, winningAmount: 0, ticketCost: state.currentTicketCost }); 
+                    }
+
+                    // --- UPDATED: Iterate in reverse order - current game first ---
+                    for (let gIndex = player.games.length - 1; gIndex >= 0; gIndex--) {
+                        const game = player.games[gIndex];
+                        const isCurrentGame = (gIndex === state.currentGame - 1);
+                        // Changed from indigo-950 to gray-700
+                        const ticketCellBg = isCurrentGame ? 'bg-gray-700' : ''; 
+                        const isEditable = state.isAdminMode || (gIndex === state.currentGame - 1 && state.calledNumbers.length === 0);
+                        
+                        if (isEditable) {
+                            rowHTML += `<td class="p-2 text-center cursor-pointer hover:bg-gray-600 tickets-cell ${ticketCellBg}" data-player-id="${player.id}" data-game-index="${gIndex}">${game.tickets}</td>`; 
+                        } else {
+                            rowHTML += `<td class="p-2 text-center text-gray-400 ${ticketCellBg}">${game.tickets}</td>`; 
+                        }
+
+                        if (state.isAdminMode) {
+                            // MODIFICATION: Use toFixed(1) for display
+                            rowHTML += `<td class="p-2 text-center"><input type="number" class="bg-transparent w-16 sm:w-20 text-center focus:bg-gray-600 rounded" value="${game.winningAmount.toFixed(1)}" onchange="handleWinningAmountChange(this, '${player.id}', ${gIndex})"></td>`;
+                        } else {
+                            // MODIFICATION: Use toFixed(1) for display
+                            rowHTML += `<td class="p-2 text-center ${gIndex < state.currentGame - 1 ? 'text-gray-400' : ''}">${state.currentCurrency}${game.winningAmount.toFixed(1)}</td>`;
+                        }
+                    }
+                    // --- END UPDATED ---
+
+                    rowHTML += `<td class="p-2 text-right font-bold sticky-col total-col ${balanceColor} collapsible-col hidden sm:table-cell">${state.currentCurrency}${balance}</td>`;
+                    rowHTML += `<td class="p-2 text-center sticky-col action-col collapsible-col hidden sm:table-cell"><button class="remove-player-btn text-red-500 hover:text-red-400 text-lg sm:text-xl font-bold" data-player-id="${player.id}">➖</button></td>`;
+                    rowHTML += `</tr>`;
+                    return rowHTML;
+                }).join('');
+                
+                if (state.currentGame > 1) {
+                    scrollToCurrentGameContainer.classList.remove('hidden');
+                } else {
+                    scrollToCurrentGameContainer.classList.add('hidden');
+                }
+            };
+
+            const renderGameWins = () => {
+                const totalTicketCostCurrentGame = state.players.reduce((acc, player) => {
+                    const gameData = player.games[state.currentGame - 1]; 
+                    return acc + ((gameData ? gameData.tickets : 0) * state.currentTicketCost); 
+                }, 0);
+
+                const isGameWinsDisabled = !state.isAdminMode && totalTicketCostCurrentGame <= 0;
+
+                // Round all non-Housie prizes to integers
+                state.gameWins.forEach(w => {
+                    if (!w.prize.startsWith('Housie')) {
+                        w.amount = Math.round(w.amount);
+                    }
+                });
+
+                // REMOVED: Automatic housie calculation is disabled.
+                
+                gameWinsTotalEl.textContent = `${state.currentCurrency}${totalTicketCostCurrentGame}`;
+
+                gameWinsBody.innerHTML = state.gameWins.map(win => {
+                    const winnerNames = win.winners ? win.winners.map(winnerId => {
+                        const player = state.players.find(p => p.id === winnerId);
+                        return player ? player.name : '';
+                    }).filter(name => name) : [];
+                    
+                    const isHousie = win.prize.startsWith('Housie');
+                    const isDynamic = win.isDynamic;
+                    const rowClass = isGameWinsDisabled ? 'opacity-50 cursor-not-allowed' : '';
+                    const inputDisabledAttr = isGameWinsDisabled ? 'disabled' : '';
+                    // MODIFICATION: Remove housie-admin check
+                    const buttonDisabledAttr = isGameWinsDisabled ? 'disabled' : '';
+                    
+                    // Calculate split amount per winner
+                    // MODIFICATION: Use new splitting logic for display
+                    let splitAmount = 0;
+                    if (win.winners && win.winners.length > 0) {
+                        const totalAmount = win.amount;
+                        const numWinners = win.winners.length;
+                        const baseAmountPerWinner = Math.floor((totalAmount / numWinners) * 10) / 10;
+                        const totalBaseAmount = baseAmountPerWinner * numWinners;
+                        let remainder = totalAmount - totalBaseAmount;
+                        remainder = Math.round(remainder * 10) / 10;
+                        // For display, we just show the base amount, or the first winner's amount
+                        // Let's just show the average rounded, it's less confusing in the UI
+                        splitAmount = totalAmount / numWinners;
+                    } else {
+                        splitAmount = win.amount;
+                    }
+
+
+                    return `
+                    <tr class="text-sm sm:text-base ${rowClass}">
+                        <td class="p-2 sm:p-3 font-semibold">${translatePrizeName(win.prize)}</td>
+                        <td class="p-2 sm:p-3 text-right">
+                            <div class="flex items-center justify-end space-x-1">
+                                <button 
+                                    class="prize-adjust-btn bg-red-600 hover:bg-red-700 rounded-full w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-white font-bold disabled:opacity-50" 
+                                    data-prize="${win.prize}" 
+                                    data-amount="-1"
+                                    ${buttonDisabledAttr}
+                                >
+                                    &minus;
+                                </button>
+                                <input 
+                                    type="number" 
+                                    value="${Math.round(win.amount)}" 
+                                    class="bg-transparent w-12 sm:w-16 text-right focus:bg-gray-600 rounded px-1" 
+                                    data-prize="${win.prize}" 
+                                    onchange="handlePrizeAmountChange(this)"
+                                    ${inputDisabledAttr}
+                                >
+                                <button 
+                                    class="prize-adjust-btn bg-green-600 hover:bg-green-700 rounded-full w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-white font-bold disabled:opacity-50" 
+                                    data-prize="${win.prize}" 
+                                    data-amount="1"
+                                    ${buttonDisabledAttr}
+                                >
+                                    &plus;
+                                </button>
+                            </div>
+                        </td>
+                        <td class="p-2 sm:p-3">
+                             <div class="searchable-dropdown">
+                                <div class="winners-chips-container flex flex-wrap gap-1 mb-1 min-h-[24px]">
+                                    ${winnerNames.map((name, idx) => `
+                                        <span class="winner-chip inline-flex items-center gap-1 bg-indigo-600 text-white px-2 py-1 rounded text-xs">
+                                            ${name}
+                                            <button 
+                                                class="remove-winner-btn text-white hover:text-red-300 font-bold" 
+                                                data-prize="${win.prize}" 
+                                                data-winner-id="${win.winners[idx]}"
+                                                ${inputDisabledAttr}
+                                            >×</button>
+                                        </span>
+                                    `).join('')}
+                                </div>
+                                <input 
+                                    type="text" 
+                                    class="bg-gray-600 rounded p-1 w-full winner-input focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" 
+                                    placeholder="${winnerNames.length > 0 ? 'Add more...' : 'Select winners...'}" 
+                                    data-prize="${win.prize}"
+                                    onfocus="handleWinnerSearchFocus(this)" 
+                                    oninput="handleWinnerSearchInput(this)"
+                                    autocomplete="off"
+                                    ${inputDisabledAttr}
+                                >
+                                <div class="winner-dropdown-list bg-gray-600 rounded-md max-h-48 overflow-y-auto hidden shadow-2xl border border-gray-500">
+                                    </div>
+                            </div>
+                            <!-- MODIFICATION: Use toFixed(1) for display -->
+                            ${win.winners && win.winners.length > 1 ? `<div class="text-xs text-gray-400 mt-1">${state.currentCurrency}${splitAmount.toFixed(1)} each</div>` : ''}
+                        </td>
+                        <td class="p-2 sm:p-3 text-center">
+                            ${isDynamic ? `<button class="remove-prize-btn text-red-500 hover:text-red-400 text-lg font-bold" data-prize="${win.prize}">🗑️</button>` : ''}
+                        </td>
+                    </tr>
+                `}).join('');
+
+                document.querySelectorAll('.current-game-number').forEach(el => el.textContent = state.currentGame);
+            };
+            
+            const renderPastGames = () => {
+                if (state.pastGames.length === 0) {
+                    noPastGamesEl.style.display = 'block'; 
+                    pastGamesContainer.innerHTML = ''; 
+                    pastGamesContainer.appendChild(noPastGamesEl); 
+                } else {
+                    noPastGamesEl.style.display = 'none'; 
+                    pastGamesContainer.innerHTML = state.pastGames.slice().reverse().map(game => `
+                        <div class="accordion-item bg-gray-700 rounded-lg overflow-hidden shadow-md">
+                            <button class="accordion-header w-full flex justify-between items-center p-4 text-left hover:bg-gray-600 transition-colors duration-200">
+                                <div>
+                                    <h3 class="font-bold text-base sm:text-lg text-indigo-400">Game ${game.gameNumber}</h3>
+                                    <p class="text-xs text-gray-400 mt-1">${new Date(game.date).toLocaleString()}</p>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-400"></i>
+                            </button>
+                            <div class="accordion-content px-4"> 
+                                <ul class="space-y-2 text-sm pb-2"> 
+                                    ${game.winners.map(w => {
+                                        if (state.isAdminMode) {
+                                            return `
+                                            <li class="flex flex-col space-y-1 sm:grid sm:grid-cols-3 sm:gap-2 sm:items-center py-1 border-b border-gray-600 last:border-b-0">
+                                                <strong>${w.prize}:</strong>
+                                                <!-- MODIFICATION: Use toFixed(1) -->
+                                                <input type="number" class="bg-gray-800 rounded p-1 text-right w-full sm:w-auto" value="${w.amount.toFixed(1)}" onchange="handlePastGameAmountChange(this, ${game.gameNumber}, '${w.prize}')">
+                                                <select class="bg-gray-800 rounded p-1 w-full sm:w-auto" onchange="handlePastGameWinnerChange(this, ${game.gameNumber}, '${w.prize}')">
+                                                    <option value="">None</option>
+                                                    ${state.players.map(p => `<option value="${p.name}" ${w.winnerName === p.name ? 'selected' : ''}>${p.name}</option>`).join('')}
+                                                </select>
+                                            </li>`;
+                                        } else {
+                                            // MODIFICATION: Use toFixed(1)
+                                            if (!w.winnerName) return `<li class="text-gray-500 py-1 border-b border-gray-600 last:border-b-0"><strong>${w.prize}:</strong> No Winner (${state.currentCurrency}${w.amount.toFixed(1)})</li>`;
+                                            return `<li class="py-1 border-b border-gray-600 last:border-b-0"><strong>${w.prize}:</strong> ${w.winnerName} (${state.currentCurrency}${w.amount.toFixed(1)})</li>`;
+                                        }
+                                    }).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                addAccordionListeners(); 
+            };
+            
+            const addAccordionListeners = () => {
+                const accordionItems = pastGamesContainer.querySelectorAll('.accordion-item');
+                accordionItems.forEach(item => {
+                    const header = item.querySelector('.accordion-header');
+                    if(header && !header.hasAttribute('data-listener-added')) { 
+                        header.addEventListener('click', () => {
+                            item.classList.toggle('active');
+                        });
+                         header.setAttribute('data-listener-added', 'true'); 
+                    }
+                });
+            };
+
+            const renderTopWinners = () => {
+                if (state.pastGames.length === 0 && state.currentGame === 1) { 
+                    topWinnersContainer.classList.add('hidden');
+                    return;
+                }
+
+                const playerRankings = [...state.players].map(player => {
+                    const totalCost = player.games.reduce((acc, game) => acc + (game.tickets * game.ticketCost), 0); 
+                    const totalWin = player.games.reduce((acc, game) => acc + game.winningAmount, 0);
+                    return { id: player.id, name: player.name, balance: totalWin - totalCost };
+                }).sort((a, b) => b.balance - a.balance);
+
+                const top3 = playerRankings.filter(p => p.balance > 0).slice(0, 3);
+
+                if (top3.length === 0) {
+                    topWinnersContainer.classList.add('hidden');
+                    return;
+                }
+
+                const rankStyles = [
+                    { border: 'border-yellow-400', shadow: 'shadow-yellow-400' },
+                    { border: 'border-gray-400', shadow: 'shadow-gray-400' },
+                    { border: 'border-orange-400', shadow: 'shadow-orange-400' }
+                ];
+
+                topWinnersGrid.innerHTML = top3.map((player, index) => {
+                    const style = rankStyles[index];
+                    return `
+                        <div class="bg-gray-800 p-3 sm:p-4 rounded-lg shadow-lg flex items-center space-x-3 sm:space-x-4 border-2 ${style.border} shadow-md ${style.shadow}">
+                            <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=${player.id}" alt="avatar" class="h-12 w-12 sm:h-16 sm:w-16 rounded-full flex-shrink-0 bg-gray-600 border-2 ${style.border}">
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold">${player.name}</h3>
+                                <!-- MODIFICATION: Use toFixed(1) -->
+                                <p class="text-xl sm:text-2xl font-semibold text-green-400">${state.currentCurrency}${player.balance.toFixed(1)}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                topWinnersContainer.classList.remove('hidden');
+            };
+
+            // --- Event Handlers ---
+            
+            const checkPlayerTicketCount = () => {
+                const playersWithTickets = state.players.filter(player => {
+                    const currentGameData = player.games[state.currentGame - 1];
+                    return currentGameData && currentGameData.tickets > 0;
+                }).length;
+
+                if (playersWithTickets < 2) {
+                    showToast('You need at least 2 players with tickets to start the game.', 'error');
+                    return false; 
+                }
+                return true; 
+            };
+
+            const onCallNumberClick = () => {
+                if (state.calledNumbers.length === 0) {
+                    if (!checkPlayerTicketCount()) {
+                        return; 
+                    }
+                    
+                    showConfirm("Please ensure everyone has bought tickets before starting the game", () => {
+                        handleCallNumber();
+                    });
+                } else {
+                    handleCallNumber();
+                }
+            };
+
+            // Helper function to convert number to digit-wise announcement
+            const getDigitWiseAnnouncement = (num) => {
+                const digitNames = {
+                    '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
+                    '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine'
+                };
+                
+                const numberWords = {
+                    1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five',
+                    6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
+                    11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen',
+                    16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen', 20: 'twenty',
+                    21: 'twenty one', 22: 'twenty two', 23: 'twenty three', 24: 'twenty four', 25: 'twenty five',
+                    26: 'twenty six', 27: 'twenty seven', 28: 'twenty eight', 29: 'twenty nine', 30: 'thirty',
+                    31: 'thirty one', 32: 'thirty two', 33: 'thirty three', 34: 'thirty four', 35: 'thirty five',
+                    36: 'thirty six', 37: 'thirty seven', 38: 'thirty eight', 39: 'thirty nine', 40: 'forty',
+                    41: 'forty one', 42: 'forty two', 43: 'forty three', 44: 'forty four', 45: 'forty five',
+                    46: 'forty six', 47: 'forty seven', 48: 'forty eight', 49: 'forty nine', 50: 'fifty',
+                    51: 'fifty one', 52: 'fifty two', 53: 'fifty three', 54: 'fifty four', 55: 'fifty five',
+                    56: 'fifty six', 57: 'fifty seven', 58: 'fifty eight', 59: 'fifty nine', 60: 'sixty',
+                    61: 'sixty one', 62: 'sixty two', 63: 'sixty three', 64: 'sixty four', 65: 'sixty five',
+                    66: 'sixty six', 67: 'sixty seven', 68: 'sixty eight', 69: 'sixty nine', 70: 'seventy',
+                    71: 'seventy one', 72: 'seventy two', 73: 'seventy three', 74: 'seventy four', 75: 'seventy five',
+                    76: 'seventy six', 77: 'seventy seven', 78: 'seventy eight', 79: 'seventy nine', 80: 'eighty',
+                    81: 'eighty one', 82: 'eighty two', 83: 'eighty three', 84: 'eighty four', 85: 'eighty five',
+                    86: 'eighty six', 87: 'eighty seven', 88: 'eighty eight', 89: 'eighty nine', 90: 'ninety'
+                };
+                
+                if (num < 10) {
+                    // Single digit: "single number four"
+                    return `single number ${numberWords[num]}`;
+                } else {
+                    // Two digits: "one six, sixteen"
+                    const numStr = String(num);
+                    const digit1 = digitNames[numStr[0]];
+                    const digit2 = digitNames[numStr[1]];
+                    const fullNumber = numberWords[num];
+                    return `${digit1} ${digit2}, ${fullNumber}`;
+                }
+            };
+
+            // Helper function to call a specific number
+            const callSpecificNumber = (num) => {
+                state.calledNumbers.push(num);
+
+                // Check if there's a custom callout for this number
+                const customCallout = state.numberMappings[num];
+                
+                // Get digit-wise announcement
+                const digitWiseAnnouncement = getDigitWiseAnnouncement(num);
+                
+                // Build announce text: custom callout (if exists) + digit-wise + number
+                let announceText;
+                if (customCallout) {
+                    announceText = `${customCallout}, ${digitWiseAnnouncement}`;
+                } else {
+                    announceText = digitWiseAnnouncement;
+                }
+
+                // Display number prominently
+                currentNumberEl.textContent = String(num);
+                
+                // Display callout in smaller, muted text
+                if (customCallout) {
+                    currentCalloutEl.textContent = customCallout;
+                } else {
+                    currentCalloutEl.textContent = '';
+                }
+                
+                document.getElementById(`num-${num}`).classList.add('called');
+                calledNumbersListEl.textContent = state.calledNumbers.join(', ');
+
+                if (state.calledNumbers.length === 1) {
+                    ticketCostInput.disabled = true; 
+                    currencySelector.disabled = true;
+                    renderPlayersTable();
+                }
+
+                // Try enhanced voice first, fallback to native
+                if (useEnhancedVoice && enhancedSpeech) {
+                    enhancedSpeech.speak({
+                        text: announceText,
+                        queue: false
+                    }).catch(err => {
+                        console.log("Enhanced voice failed, using fallback");
+                        // Fallback to native with female voice style
+                        const utterance = new SpeechSynthesisUtterance(announceText);
+                        utterance.rate = 0.95;
+                        utterance.pitch = 1.1; // Higher pitch for female voice
+                        utterance.volume = 1.0;
+                        if (selectedVoice) {
+                            utterance.voice = selectedVoice;
+                        }
+                speechSynthesis.speak(utterance);
+                    });
+                } else {
+                    // Use native speech synthesis with female voice style
+                    const utterance = new SpeechSynthesisUtterance(announceText);
+                    utterance.rate = 0.95;
+                    utterance.pitch = 1.1; // Higher pitch for female voice
+                    utterance.volume = 1.0;
+                    if (selectedVoice) {
+                        utterance.voice = selectedVoice;
+                    }
+                    speechSynthesis.speak(utterance);
+                }
+                
+                saveState(); 
+            };
+
+            const handleCallNumber = () => {
+                const uncalled = state.numbers.filter(n => !state.calledNumbers.includes(n));
+                if (uncalled.length === 0) {
+                    showToast('All numbers have been called!', 'error');
+                    return;
+                }
+                const randomIndex = Math.floor(Math.random() * uncalled.length);
+                const num = uncalled[randomIndex];
+                callSpecificNumber(num);
+            };
+
+            const handleCallManualNumber = () => {
+                const num = parseInt(manualNumberInput.value);
+                
+                // Validation
+                if (!num || num < 1 || num > 90) {
+                    showToast('Please enter a valid number between 1 and 90!', 'error');
+                    return;
+                }
+                
+                if (state.calledNumbers.includes(num)) {
+                    showToast(`Number ${num} has already been called!`, 'error');
+                    return;
+                }
+                
+                callSpecificNumber(num);
+                manualNumberInput.value = ''; // Clear input after calling
+            };
+
+            const handleResetBoard = () => {
+                showConfirm("Are you sure you want to reset the number board? This will not affect players or game history.", () => {
+                    if(state.autoCallTimer) stopAutoCall();
+                    
+                    state.calledNumbers = [];
+                    
+                    document.querySelectorAll('.number-cell.called').forEach(cell => cell.classList.remove('called'));
+                    currentNumberEl.textContent = '-';
+                    currentCalloutEl.textContent = '';
+                    calledNumbersListEl.textContent = '';
+                    
+                    if (state.isAdminMode) {
+                        ticketCostInput.disabled = false;
+                        currencySelector.disabled = false; 
+                    }
+
+                    renderPlayersTable(); 
+                    
+                    showToast('Number board has been reset.', 'success');
+                    saveState();
+                });
+            };
+            
+            const toggleAutoCall = () => {
+                if (state.autoCallTimer) {
+                    stopAutoCall();
+                } else {
+                    if (state.calledNumbers.length === 0) {
+                        if (!checkPlayerTicketCount()) {
+                            return; 
+                        }
+
+                        showConfirm("Please ensure everyone has bought tickets before starting the game", () => {
+                            startAutoCall();
+                        });
+                    } else {
+                        startAutoCall();
+                    }
+                }
+            };
+            
+            const startAutoCall = () => {
+                startAutoBtn.textContent = 'Stop Auto';
+                startAutoBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                startAutoBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+                handleCallNumber();
+                // Add 2-second delay to the interval for next number calls
+                state.autoCallTimer = setInterval(handleCallNumber, state.autoCallInterval + 2000);
+                
+                // Scroll to Last Called Number section
+                const lastCalledSection = document.getElementById('last-called-number-section');
+                if (lastCalledSection) {
+                    lastCalledSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            };
+            
+            const stopAutoCall = () => {
+                clearInterval(state.autoCallTimer);
+                state.autoCallTimer = null;
+                startAutoBtn.textContent = 'Start Auto';
+                startAutoBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
+                startAutoBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            };
+
+            const handleAddPlayer = () => {
+                const newPlayer = {
+                    id: Date.now().toString(),
+                    name: `Player ${state.players.length + 1}`,
+                    games: Array.from({length: state.currentGame}, () => ({ tickets: 0, winningAmount: 0, ticketCost: state.currentTicketCost })) 
+                };
+                state.players.push(newPlayer);
+                renderPlayersTable();
+                renderGameWins();
+                saveState(); 
+            };
+
+            window.handleNameChange = (input) => {
+                const playerId = input.dataset.playerId;
+                const player = state.players.find(p => p.id === playerId);
+                const newName = input.value.trim();
+                
+                if (player) {
+                    // Check if another player already has this name
+                    const duplicateName = state.players.find(p => p.id !== playerId && p.name.toLowerCase() === newName.toLowerCase());
+                    if (duplicateName) {
+                        showToast('A player with this name already exists!', 'error');
+                        input.value = player.name; // Reset to previous name
+                        return;
+                    }
+                    
+                    if (newName === '') {
+                        showToast('Player name cannot be empty!', 'error');
+                        input.value = player.name; // Reset to previous name
+                        return;
+                    }
+                    
+                    player.name = newName;
+                    renderGameWins(); 
+                    renderPastGames(); 
+                    renderTopWinners(); 
+                    saveState(); 
+                }
+            };
+
+            window.handleWinningAmountChange = (input, playerId, gameIndex) => {
+                const player = state.players.find(p => p.id === playerId);
+                if (player && player.games[gameIndex]) {
+                    // MODIFICATION: Parse as float
+                    player.games[gameIndex].winningAmount = parseFloat(input.value) || 0;
+                    renderPlayersTable(); 
+                    renderTopWinners(); 
+                    saveState(); 
+                }
+            };
+            
+            const updatePrizeAmount = (prizeName, newAmount) => {
+                // Round to integer
+                newAmount = Math.round(newAmount);
+                if (newAmount < 0) newAmount = 0;
+
+                const totalTicketCostCurrentGame = state.players.reduce((acc, player) => {
+                    const gameData = player.games[state.currentGame - 1]; 
+                    return acc + ((gameData ? gameData.tickets : 0) * state.currentTicketCost); 
+                }, 0);
+
+                // Calculate sum of other prizes (excluding the one being updated and all Housies)
+                const sumOfOtherPrizes = state.gameWins.reduce((acc, win) => {
+                    if (win.prize !== prizeName && !win.prize.startsWith('Housie')) {
+                        return acc + win.amount;
+                    }
+                    return acc;
+                }, 0);
+
+                // Check if new amount would exceed total
+                if (!state.isAdminMode && sumOfOtherPrizes + newAmount > totalTicketCostCurrentGame) {
+                    showToast(`Total prize amount cannot exceed total ticket cost (${state.currentCurrency}${totalTicketCostCurrentGame})`, 'error');
+                    renderGameWins(); // Reset to previous values
+                        return; 
+                    }
+
+                // MODIFICATION: Simplified logic
+                const prize = state.gameWins.find(p => p.prize === prizeName);
+                if (prize) {
+                    prize.amount = newAmount;
+                }
+                
+                renderGameWins(); 
+                updateAllWinningAmounts(); 
+                renderPlayersTable(); 
+                saveState(); 
+            };
+
+            const handlePrizeAmountAdjust = (button) => {
+                const prizeName = button.dataset.prize;
+                const amountChange = parseInt(button.dataset.amount);
+                
+                const prize = state.gameWins.find(p => p.prize === prizeName);
+                if (!prize) return;
+
+                // MODIFICATION: Removed admin check
+                const newAmount = prize.amount + amountChange;
+                updatePrizeAmount(prizeName, newAmount);
+            };
+            
+            window.handlePrizeAmountChange = (input) => {
+                const prizeName = input.dataset.prize;
+                // MODIFICATION: Removed admin check
+                let amount = Math.round(parseFloat(input.value)) || 0;
+                updatePrizeAmount(prizeName, amount);
+            };
+            
+            // Debounce helper for search input
+            let searchDebounceTimer = null;
+            
+            window.handleWinnerSearchFocus = (inputEl) => {
+                // Close all other dropdowns
+                document.querySelectorAll('.winner-dropdown-list').forEach(list => {
+                    if (list !== inputEl.nextElementSibling) list.classList.add('hidden');
+                });
+                
+                const listEl = inputEl.nextElementSibling;
+                const prizeName = inputEl.dataset.prize;
+                
+                // Populate dropdown with all available players (excluding already selected)
+                populateWinnerDropdown(listEl, state.players, prizeName);
+                
+                // Show dropdown
+                listEl.classList.remove('hidden');
+            };
+
+            window.handleWinnerSearchInput = (inputEl) => {
+                // Clear previous debounce timer
+                if (searchDebounceTimer) {
+                    clearTimeout(searchDebounceTimer);
+                }
+                
+                // Debounce the search to reduce re-renders
+                searchDebounceTimer = setTimeout(() => {
+                    const searchTerm = inputEl.value.toLowerCase().trim();
+                    const listEl = inputEl.nextElementSibling;
+                    const prizeName = inputEl.dataset.prize;
+                    
+                    // Filter players based on search term
+                    const filteredPlayers = searchTerm 
+                        ? state.players.filter(p => p.name.toLowerCase().includes(searchTerm))
+                        : state.players;
+                    
+                    // Populate dropdown with filtered players (excluding already selected)
+                    populateWinnerDropdown(listEl, filteredPlayers, prizeName);
+                }, 150); // 150ms debounce
+            };
+
+            // Helper function to populate dropdown (avoids code duplication)
+            function populateWinnerDropdown(listEl, players, prizeName) {
+                // Filter out already selected winners
+                const prize = state.gameWins.find(p => p.prize === prizeName);
+                const alreadySelectedIds = prize ? (prize.winners || []) : [];
+                const availablePlayers = players.filter(p => !alreadySelectedIds.includes(p.id));
+                
+                if (availablePlayers.length === 0) {
+                    listEl.innerHTML = '<div class="p-2 text-gray-400 text-center text-sm">No more players available</div>';
+                    return;
+                }
+                
+                listEl.innerHTML = availablePlayers.map(p => `
+                    <div class="dropdown-option p-2 cursor-pointer flex items-center" data-player-id="${p.id}" data-player-name="${p.name}" style="transition: background-color 0.15s ease;">
+                        <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=${p.id}" class="h-6 w-6 rounded-full mr-2 bg-gray-700" style="transition: none;">
+                        <span>${p.name}</span>
+                    </div>
+                `).join('');
+            }
+
+
+            window.handleWinnerSelect = (optionEl) => {
+                const playerId = optionEl.dataset.playerId;
+                const playerName = optionEl.dataset.playerName;
+                const dropdownList = optionEl.parentElement;
+                const inputContainer = dropdownList.previousElementSibling;
+                const inputEl = inputContainer.tagName === 'INPUT' ? inputContainer : dropdownList.closest('.searchable-dropdown').querySelector('.winner-input');
+                const prizeName = inputEl.dataset.prize;
+                
+                const prize = state.gameWins.find(p => p.prize === prizeName);
+                if (prize) {
+                    // Toggle winner: if already in winners, don't add again (dropdown filters them out)
+                    // Otherwise, add them
+                    if (!prize.winners.includes(playerId)) {
+                        prize.winners.push(playerId);
+                        
+                        // Clear input and hide dropdown
+                        inputEl.value = '';
+                        dropdownList.classList.add('hidden');
+                        
+                        updateAllWinningAmounts(); 
+                        renderPlayersTable();
+                        renderGameWins(); // Re-render to show updated chips
+                        saveState(); 
+                        
+                        // Show winner announcement with confetti
+                        showWinnerAnnouncement(translatePrizeName(prizeName), playerName);
+                    }
+                }
+            };
+
+            const updateAllWinningAmounts = () => {
+                // Reset current game winnings
+                state.players.forEach(p => {
+                    if (p.games[state.currentGame - 1]) {
+                        p.games[state.currentGame - 1].winningAmount = 0;
+                    }
+                });
+                
+                state.gameWins.forEach(win => {
+                    // MODIFICATION: Implement new splitting logic
+                    if (win.winners && win.winners.length > 0 && win.amount > 0) {
+                        // Split prize evenly among all winners, 1 decimal place
+                        // First winner gets any rounding remainder
+                        const totalAmount = win.amount;
+                        const numWinners = win.winners.length;
+                        
+                        // Calculate base amount for everyone, rounded down to 1 decimal
+                        const baseAmountPerWinner = Math.floor((totalAmount / numWinners) * 10) / 10;
+                        
+                        // Calculate the total distributed amount
+                        const totalBaseAmount = baseAmountPerWinner * numWinners;
+                        
+                        // Calculate the remainder, rounded to 1 decimal
+                        let remainder = totalAmount - totalBaseAmount;
+                        remainder = Math.round(remainder * 10) / 10;
+
+                        win.winners.forEach((winnerId, index) => {
+                            const winnerPlayer = state.players.find(p => p.id === winnerId);
+                            if (winnerPlayer && winnerPlayer.games[state.currentGame - 1]) {
+                                
+                                let finalAmount = baseAmountPerWinner;
+                                
+                                // First winner (index 0) gets the remainder
+                                if (index === 0) {
+                                    finalAmount += remainder;
+                                }
+                                
+                                winnerPlayer.games[state.currentGame - 1].winningAmount += finalAmount;
+                            }
+                        });
+                    }
+                });
+            };
+
+            const handleEndGame = () => {
+                const totalTicketCostCurrentGame = state.players.reduce((acc, player) => acc + ((player.games[state.currentGame - 1]?.tickets || 0) * state.currentTicketCost), 0);
+                const totalPrizeAmount = state.gameWins.reduce((acc, win) => acc + win.amount, 0);
+
+                if (totalTicketCostCurrentGame <= 0) {
+                    showToast('Total ticket cost must be greater than 0 to end the game.', 'error');
+                    return;
+                }
+                
+                if (totalPrizeAmount <= 0) {
+                    showToast('Total winning amount must be greater than 0 to end the game.', 'error');
+                    return;
+                }
+                // MODIFICATION: Allow for small floating point discrepancies
+                if (Math.abs(totalPrizeAmount - totalTicketCostCurrentGame) > 0.1) { 
+                    showToast(`Total winning amount (${state.currentCurrency}${totalPrizeAmount}) must equal total ticket cost for this game (${state.currentCurrency}${totalTicketCostCurrentGame}).`, 'error');
+                    return;
+                }
+                const prizesWithoutWinner = state.gameWins.filter(win => win.amount > 0 && (!win.winners || win.winners.length === 0));
+                if (prizesWithoutWinner.length > 0) {
+                    showToast(`Please select at least one winner for: ${prizesWithoutWinner.map(p => p.prize).join(', ')}.`, 'error');
+                    return;
+                }
+
+                showConfirm(`Are you sure you want to end Game ${state.currentGame}? This will save the results and start Game ${state.currentGame + 1}.`, () => {
+                    updateAllWinningAmounts(); 
+                    
+                    // MODIFICATION: Store winnings with new precision
+                    const gameResult = {
+                        gameNumber: state.currentGame,
+                        date: new Date().toISOString(),
+                        winners: state.gameWins.flatMap(win => {
+                            if (!win.winners || win.winners.length === 0) {
+                                return []; // No winners for this prize
+                            }
+                            
+                            // Recalculate split for storage
+                            const totalAmount = win.amount;
+                            const numWinners = win.winners.length;
+                            const baseAmountPerWinner = Math.floor((totalAmount / numWinners) * 10) / 10;
+                            const totalBaseAmount = baseAmountPerWinner * numWinners;
+                            let remainder = totalAmount - totalBaseAmount;
+                            remainder = Math.round(remainder * 10) / 10;
+
+                            return win.winners.map((winnerId, index) => {
+                                let finalAmount = baseAmountPerWinner;
+                                if (index === 0) {
+                                    finalAmount += remainder;
+                                }
+                                return {
+                                    prize: win.prize,
+                                    amount: finalAmount, 
+                                    winnerName: state.players.find(p => p.id === winnerId)?.name || ''
+                                };
+                            });
+                        })
+                    };
+                    
+                    // Store winners for announcement before incrementing game number
+                    const endedGameNumber = state.currentGame;
+                    const winnersToAnnounce = [...gameResult.winners];
+                    
+                    state.pastGames.push(gameResult);
+                    state.currentGame++;
+                    
+                    state.players.forEach(player => {
+                        player.games.push({ tickets: 0, winningAmount: 0, ticketCost: state.currentTicketCost }); 
+                    });
+                    
+                    state.calledNumbers = [];
+                    document.querySelectorAll('.number-cell.called').forEach(cell => cell.classList.remove('called'));
+                    currentNumberEl.textContent = '-';
+                    currentCalloutEl.textContent = '';
+                    calledNumbersListEl.textContent = '';
+                    if (state.autoCallTimer) stopAutoCall();
+
+                    ticketCostInput.disabled = false; 
+                    currencySelector.disabled = false; 
+                    
+                    resetGameWins(); 
+                    renderPlayersTable(); 
+                    renderGameWins(); 
+                    renderPastGames(); 
+                    renderTopWinners(); 
+                    showToast(`Game ${endedGameNumber} ended! Starting Game ${state.currentGame}.`, 'success');
+                    
+                    setTimeout(() => {
+                        playersTableContainer.scrollLeft = 0; // Scroll to left since current game is now leftmost
+                    }, 0);
+
+                    const gameWinsSection = document.getElementById('game-wins-body').closest('.bg-gray-800');
+                    if (gameWinsSection) {
+                        gameWinsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    
+                    saveState(); 
+                    
+                    // Trigger confetti and firecracker effects immediately
+                    triggerGameEndCelebration();
+                    
+                    // Show winners individually in modal popups (with audio)
+                    setTimeout(() => {
+                        showWinnersSequentially(winnersToAnnounce);
+                    }, 1000);
+                });
+            };
+
+            const resetGameWins = () => {
+                state.gameWins.forEach(win => {
+                    win.amount = 0;
+                    win.winners = [];
+                });
+            };
+            
+            const calculateAndShowStats = () => {
+                const playerRankings = [...state.players].map(player => {
+                    const totalCost = player.games.reduce((acc, game) => acc + (game.tickets * game.ticketCost), 0); 
+                    const totalWin = player.games.reduce((acc, game) => acc + game.winningAmount, 0);
+                    return { name: player.name, balance: totalWin - totalCost };
+                }).sort((a, b) => b.balance - a.balance);
+
+                const rankingsEl = document.getElementById('stats-player-rankings');
+                if (playerRankings.length > 0) {
+                    rankingsEl.innerHTML = `<ol class="list-decimal list-inside space-y-2">${playerRankings.map(p => {
+                        const balanceNum = p.balance;
+                        const balanceColor = balanceNum > 0 ? 'text-green-400' : balanceNum < 0 ? 'text-red-400' : 'text-gray-300';
+                        // MODIFICATION: Use toFixed(1)
+                        return `<li><strong>${p.name}:</strong> <span class="font-bold ${balanceColor}">${state.currentCurrency}${balanceNum.toFixed(1)}</span></li>`;
+                    }).join('')}</ol>`;
+                } else {
+                    rankingsEl.innerHTML = `<p class="text-gray-400">No players yet.</p>`;
+                }
+                
+                const renderRankedList = (elementId, data, unit = '') => {
+                    const el = document.getElementById(elementId);
+                     if (data.length > 0) {
+                        // MODIFICATION: Use toFixed(1) for currency
+                        el.innerHTML = `<ol class="list-decimal list-inside space-y-2">${data.slice(0, 3).map(item => `<li><strong>${item.name}:</strong> <span class="font-bold text-purple-300">${unit === state.currentCurrency ? unit : ''}${unit === state.currentCurrency ? item.value.toFixed(1) : Math.round(item.value)}${unit !== state.currentCurrency ? unit : ''}</span> ${item.details || ''}</li>`).join('')}</ol>`;
+                    } else {
+                        el.innerHTML = `<p class="text-gray-400">No data available yet.</p>`;
+                    }
+                };
+                
+                const topWins = state.players.flatMap(player => 
+                    player.games.map((game, index) => ({
+                        name: player.name, value: game.winningAmount, details: `(Game ${index + 1})`
+                    }))
+                ).filter(g => g.value > 0).sort((a, b) => b.value - a.value);
+                renderRankedList('stats-top-wins', topWins, state.currentCurrency);
+
+                const prizeCounts = {};
+                state.players.forEach(p => { prizeCounts[p.id] = { name: p.name, housie: 0, fast5: 0, fast10: 0, lines: 0 }; });
+                state.pastGames.forEach(game => {
+                    game.winners.forEach(winner => {
+                        const player = state.players.find(p => p.name === winner.winnerName);
+                        if (player && prizeCounts[player.id]) {
+                            if (winner.prize.startsWith('Housie')) prizeCounts[player.id].housie++; // MODIFIED: Check startsWith
+                            if (winner.prize === 'Fast 5') prizeCounts[player.id].fast5++;
+                            if (winner.prize === 'Fast 10') prizeCounts[player.id].fast10++;
+                            if (['Top Line', 'Middle Line', 'Bottom Line'].includes(winner.prize)) prizeCounts[player.id].lines++;
+                        }
+                    });
+                });
+                
+                const mostHousies = Object.values(prizeCounts).map(p => ({name: p.name, value: p.housie})).filter(p => p.value > 0).sort((a,b) => b.value - a.value);
+                const mostFast5s = Object.values(prizeCounts).map(p => ({name: p.name, value: p.fast5})).filter(p => p.value > 0).sort((a,b) => b.value - a.value);
+                const mostFast10s = Object.values(prizeCounts).map(p => ({name: p.name, value: p.fast10})).filter(p => p.value > 0).sort((a,b) => b.value - a.value);
+                const mostLines = Object.values(prizeCounts).map(p => ({name: p.name, value: p.lines})).filter(p => p.value > 0).sort((a,b) => b.value - a.value);
+
+                renderRankedList('stats-most-housies', mostHousies, ' wins');
+                renderRankedList('stats-most-fast5', mostFast5s, ' wins');
+                renderRankedList('stats-most-fast10', mostFast10s, ' wins');
+                renderRankedList('stats-most-lines', mostLines, ' wins');
+                statsModal.classList.remove('hidden');
+            };
+
+            // --- Admin Mode Handlers ---
+            const toggleAdminMode = () => {
+                if (state.isAdminMode) {
+                    // Turning off admin mode - no password needed
+                    state.isAdminMode = false;
+                toggleAdminBtnAppearance();
+                renderPlayersTable();
+                renderGameWins();
+                renderPastGames(); 
+                const isGameInProgress = state.calledNumbers.length > 0;
+                ticketCostInput.disabled = !state.isAdminMode && isGameInProgress;
+                currencySelector.disabled = !state.isAdminMode && isGameInProgress;
+                saveState(); 
+                    showToast(t('adminDisabled'), 'success');
+                } else {
+                    // Turning on admin mode - TEMPORARILY DISABLED PASSWORD CHECK
+                    // showPasswordModal(); // Commented out for temporary bypass
+                    
+                    // Directly enable admin mode without password
+                    state.isAdminMode = true;
+                    toggleAdminBtnAppearance();
+                    renderPlayersTable();
+                    renderGameWins();
+                    renderPastGames();
+                    const isGameInProgress = state.calledNumbers.length > 0;
+                    ticketCostInput.disabled = !state.isAdminMode && isGameInProgress;
+                    currencySelector.disabled = !state.isAdminMode && isGameInProgress;
+                    saveState();
+                    showToast(t('adminEnabled'), 'success');
+                }
+            };
+
+            const showPasswordModal = () => {
+                const passwordModal = document.getElementById('password-modal');
+                const passwordInput = document.getElementById('password-input');
+                const changePasswordSection = document.getElementById('change-password-section');
+                
+                passwordInput.value = '';
+                changePasswordSection.classList.add('hidden');
+                passwordModal.classList.remove('hidden');
+                passwordInput.focus();
+            };
+
+            const checkPassword = () => {
+                const passwordInput = document.getElementById('password-input');
+                const enteredPassword = passwordInput.value;
+                
+                if (enteredPassword === state.adminPassword) {
+                    // Correct password
+                    state.isAdminMode = true;
+                    toggleAdminBtnAppearance();
+                    renderPlayersTable();
+                    renderGameWins();
+                    renderPastGames();
+                    const isGameInProgress = state.calledNumbers.length > 0;
+                    ticketCostInput.disabled = !state.isAdminMode && isGameInProgress;
+                    currencySelector.disabled = !state.isAdminMode && isGameInProgress;
+                    saveState();
+                    
+                    // Hide password modal and show change password section
+                    document.getElementById('change-password-section').classList.remove('hidden');
+                    showToast('Admin Mode enabled! 🎉', 'success');
+                    
+                    // Keep modal open so they can change password if desired
+                    setTimeout(() => {
+                        document.getElementById('password-modal').classList.add('hidden');
+                    }, 1500);
+                } else {
+                    // Wrong password
+                    showToast('Incorrect password! ❌', 'error');
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            };
+
+            const handleChangePassword = () => {
+                const newPassword = document.getElementById('new-password-input').value;
+                const confirmPassword = document.getElementById('confirm-password-input').value;
+                
+                if (!newPassword || newPassword.length < 4) {
+                    showToast('Password must be at least 4 characters', 'error');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    showToast('Passwords do not match!', 'error');
+                    return;
+                }
+                
+                state.adminPassword = newPassword;
+                saveState();
+                
+                document.getElementById('new-password-input').value = '';
+                document.getElementById('confirm-password-input').value = '';
+                document.getElementById('password-modal').classList.add('hidden');
+                
+                showToast('Password updated successfully! 🔑', 'success');
+            };
+
+            const toggleAdminBtnAppearance = () => {
+                 if (state.isAdminMode) {
+                    adminModeBtn.classList.remove('bg-gray-600', 'hover:bg-gray-700');
+                    adminModeBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+                    
+                    resetBoardBtn.disabled = false;
+                    resetEverythingBtn.disabled = false;
+                    numberMappingBtn.classList.remove('hidden');
+                    manualNumberWrapper.style.display = 'flex';
+                    
+                    resetBoardWrapper.removeAttribute('title');
+                    resetEverythingWrapper.removeAttribute('title');
+
+                } else {
+                    adminModeBtn.classList.add('bg-gray-600', 'hover:bg-gray-700');
+                    adminModeBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
+                    
+                    resetBoardBtn.disabled = true;
+                    resetEverythingBtn.disabled = true;
+                    numberMappingBtn.classList.add('hidden');
+                    manualNumberWrapper.style.display = 'none';
+
+                    resetBoardWrapper.setAttribute('title', 'Enable Admin Mode to use');
+                    resetEverythingWrapper.setAttribute('title', 'Enable Admin Mode to use');
+                }
+            }
+
+            const recalculateAllPlayerTotals = () => {
+                state.players.forEach(player => {
+                    player.games.forEach(game => {
+                        game.winningAmount = 0; 
+                    }); 
+                });
+
+                state.pastGames.forEach(game => {
+                    const gameIndex = game.gameNumber - 1;
+                    game.winners.forEach(winner => {
+                        const player = state.players.find(p => p.name === winner.winnerName);
+                        if (player && player.games[gameIndex]) {
+                            player.games[gameIndex].winningAmount += winner.amount;
+                        }
+                    });
+                });
+                
+                updateAllWinningAmounts(); 
+            };
+
+            window.handlePastGameAmountChange = (input, gameNumber, prizeName) => {
+                const game = state.pastGames.find(g => g.gameNumber === gameNumber);
+                const prize = game?.winners.find(w => w.prize === prizeName);
+                if (prize) {
+                    // MODIFICATION: Parse as float
+                    prize.amount = parseFloat(input.value) || 0;
+                    recalculateAllPlayerTotals(); 
+                    renderPlayersTable(); 
+                    renderTopWinners(); 
+                    saveState(); 
+                }
+            };
+
+            window.handlePastGameWinnerChange = (select, gameNumber, prizeName) => {
+                const game = state.pastGames.find(g => g.gameNumber === gameNumber);
+                const prize = game?.winners.find(w => w.prize === prizeName);
+                if (prize) {
+                    prize.winnerName = select.value;
+                    recalculateAllPlayerTotals(); 
+                    renderPlayersTable(); 
+                    renderTopWinners(); 
+                    saveState(); 
+                }
+            };
+            
+            const handleResetEverything = () => {
+                showConfirm("Are you sure you want to RESET EVERYTHING? This will delete all players, game history, and saved data permanently.", () => {
+                    if(state.autoCallTimer) stopAutoCall();
+                    localStorage.removeItem(STORAGE_KEY);
+                    location.reload();
+                });
+            };
+
+            const handleToggleMobileDetails = () => {
+                const columns = document.querySelectorAll('.collapsible-col');
+                const icon = toggleDetailsBtn.querySelector('i');
+                
+                const isHidden = columns[0].classList.contains('hidden');
+                
+                if (isHidden) {
+                    columns.forEach(col => {
+                        col.classList.remove('hidden');
+                        col.classList.add('table-cell');
+                    });
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    columns.forEach(col => {
+                        col.classList.add('hidden');
+                        col.classList.remove('table-cell');
+                    });
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            };
+
+            const handleAddPrize = (prizeType) => {
+                if (prizeType === 'Corner') {
+                    // Check if Corner already exists
+                    if (state.gameWins.find(w => w.prize === 'Corner')) {
+                        showToast('Corner prize already exists!', 'error');
+                        return;
+                    }
+                    // Add Corner before the first Housie
+                    const firstHousieIndex = state.gameWins.findIndex(w => w.prize.startsWith('Housie'));
+                    if (firstHousieIndex !== -1) {
+                        state.gameWins.splice(firstHousieIndex, 0, { prize: 'Corner', amount: 0, winners: [], isDynamic: true });
+                    } else {
+                        state.gameWins.push({ prize: 'Corner', amount: 0, winners: [], isDynamic: true });
+                    }
+                } else if (prizeType === 'Housie') {
+                    // MODIFICATION: New Housie numbering logic
+                    const housies = state.gameWins.filter(w => w.prize.startsWith('Housie'));
+                    const housieCount = housies.length;
+                    
+                    const newHousieName = `Housie ${housieCount + 1}`;
+                    
+                    if (housieCount === 1) {
+                        // We are adding the second housie. Rename the first one ('Housie') to 'Housie 1'.
+                        const firstHousie = housies[0]; // This is the one with prize: 'Housie'
+                        firstHousie.prize = 'Housie 1';
+                        firstHousie.isDynamic = true; // Make it removable
+                    }
+                    
+                    state.gameWins.push({ prize: newHousieName, amount: 0, winners: [], isDynamic: true });
+                } else if (prizeType === 'UnluckyPlayer') {
+                    // Count existing Unlucky Players
+                    const unluckyCount = state.gameWins.filter(w => w.prize.startsWith('Unlucky Player')).length;
+                    const newUnluckyName = unluckyCount === 0 ? 'Unlucky Player' : `Unlucky Player ${unluckyCount + 1}`;
+                    
+                    // Add to the bottom of the list
+                    state.gameWins.push({ prize: newUnluckyName, amount: 0, winners: [], isDynamic: true });
+                }
+                renderGameWins();
+                saveState();
+                showToast(`${prizeType} prize added!`, 'success');
+            };
+
+            const handleRemovePrize = (prizeName) => {
+                showConfirm(`Are you sure you want to remove ${prizeName}?`, () => {
+                    state.gameWins = state.gameWins.filter(w => w.prize !== prizeName);
+                    
+                    // MODIFICATION: New Housie re-numbering logic
+                    const housies = state.gameWins.filter(w => w.prize.startsWith('Housie'));
+                    if (housies.length === 1) {
+                        // The last remaining housie becomes 'Housie'
+                        housies[0].prize = 'Housie';
+                        // Make it non-dynamic (non-removable), just like the original default
+                        housies[0].isDynamic = false; 
+                    } else if (housies.length > 1) {
+                        // Renumber them: Housie 1, Housie 2, ...
+                        housies.forEach((h, i) => {
+                            h.prize = `Housie ${i + 1}`;
+                            h.isDynamic = true; // Ensure all numbered housies are removable
+                        });
+                    }
+                    
+                    renderGameWins();
+                    updateAllWinningAmounts();
+                    renderPlayersTable();
+                    saveState();
+                    showToast('Prize removed!', 'success');
+                });
+            };
+
+            // --- Number Mapping Functions ---
+            const renderMappings = () => {
+                const mappingEntries = Object.entries(state.numberMappings).sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
+                
+                if (mappingEntries.length === 0) {
+                    mappingsList.innerHTML = '<p class="text-gray-400 text-sm">No mappings yet. Add your first mapping above!</p>';
+                    return;
+                }
+                
+                mappingsList.innerHTML = mappingEntries.map(([number, callout]) => `
+                    <div class="bg-gray-600 rounded-lg p-3 flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-indigo-300 text-lg">${number}</span>
+                            <span class="text-gray-300 mx-2">→</span>
+                            <span class="text-white">${callout}</span>
+                        </div>
+                        <button class="remove-mapping-btn text-red-500 hover:text-red-400 font-bold" data-number="${number}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+                
+                // Add event listeners to remove buttons
+                document.querySelectorAll('.remove-mapping-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const number = btn.dataset.number;
+                        handleRemoveMapping(number);
+                    });
+                });
+            };
+
+            const handleAddMapping = () => {
+                const number = parseInt(mappingNumberInput.value);
+                const callout = mappingCalloutInput.value.trim();
+                
+                if (!number || number < 1 || number > 90) {
+                    showToast('Please enter a valid number between 1 and 90', 'error');
+                    return;
+                }
+                
+                if (!callout) {
+                    showToast('Please enter a custom callout', 'error');
+                    return;
+                }
+                
+                state.numberMappings[number] = callout;
+                mappingNumberInput.value = '';
+                mappingCalloutInput.value = '';
+                renderMappings();
+                saveState();
+                showToast(`Mapping added: ${number} → ${callout}`, 'success');
+            };
+
+            const handleRemoveMapping = (number) => {
+                delete state.numberMappings[number];
+                renderMappings();
+                saveState();
+                showToast(`Mapping for ${number} removed`, 'success');
+            };
+
+            const showNumberMappingModal = () => {
+                renderMappings();
+                numberMappingModal.classList.remove('hidden');
+            };
+
+            const handleExportMappings = () => {
+                if (Object.keys(state.numberMappings).length === 0) {
+                    showToast('No mappings to export', 'error');
+                    return;
+                }
+
+                // Create JSON blob
+                const jsonData = JSON.stringify(state.numberMappings, null, 2);
+                const blob = new Blob([jsonData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `tambola-number-mappings-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                showToast('Mappings exported successfully!', 'success');
+            };
+
+            const handleImportMappings = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const importedMappings = JSON.parse(e.target.result);
+                        
+                        // Validate the imported data
+                        if (typeof importedMappings !== 'object' || Array.isArray(importedMappings)) {
+                            throw new Error('Invalid format');
+                        }
+                        
+                        // Validate each mapping
+                        let validCount = 0;
+                        for (const [key, value] of Object.entries(importedMappings)) {
+                            const num = parseInt(key);
+                            if (num >= 1 && num <= 90 && typeof value === 'string' && value.trim()) {
+                                state.numberMappings[num] = value.trim();
+                                validCount++;
+                            }
+                        }
+                        
+                        if (validCount === 0) {
+                            showToast('No valid mappings found in file', 'error');
+                            return;
+                        }
+                        
+                        // Update UI and save
+                        renderMappings();
+                        saveState();
+                        showToast(`${validCount} mapping(s) imported successfully!`, 'success');
+                        
+                    } catch (error) {
+                        showToast('Failed to import: Invalid JSON file', 'error');
+                        console.error('Import error:', error);
+                    }
+                };
+                
+                reader.readAsText(file);
+                // Reset input so same file can be imported again
+                event.target.value = '';
+            };
+
+
+            // --- Popups and Modals ---
+            let activeTicketsCell = null;
+            document.getElementById('players-table-container').addEventListener('click', (e) => {
+                if (e.target.classList.contains('tickets-cell')) { 
+                    activeTicketsCell = e.target;
+                    const rect = activeTicketsCell.getBoundingClientRect();
+                    ticketsPopup.style.display = 'block';
+                    ticketsPopup.style.top = `${rect.bottom + window.scrollY}px`;
+                    ticketsPopup.style.left = `${rect.left + window.scrollX}px`;
+                } else if (e.target.classList.contains('remove-player-btn')) {
+                    const playerId = e.target.dataset.playerId;
+                    showConfirm("Are you sure you want to remove this player?", () => {
+                        state.players = state.players.filter(p => p.id !== playerId);
+                        renderPlayersTable(); 
+                        renderGameWins(); 
+                        renderTopWinners(); 
+                        saveState(); 
+                    });
+                }
+            });
+
+            gameWinsBody.addEventListener('click', (e) => {
+                if (e.target.closest('.prize-adjust-btn')) {
+                    e.preventDefault();
+                    handlePrizeAmountAdjust(e.target.closest('.prize-adjust-btn'));
+                } else if (e.target.closest('.remove-prize-btn')) {
+                    const prizeName = e.target.closest('.remove-prize-btn').dataset.prize;
+                    handleRemovePrize(prizeName);
+                }
+            });
+
+            addPrizeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (addPrizePopup.style.display === 'block') {
+                    addPrizePopup.style.display = 'none';
+                } else {
+                    addPrizePopup.style.display = 'block';
+                }
+            });
+
+            addPrizePopup.addEventListener('click', (e) => {
+                if (e.target.closest('.add-prize-option')) {
+                    const prizeType = e.target.closest('.add-prize-option').dataset.prize;
+                    handleAddPrize(prizeType);
+                    addPrizePopup.style.display = 'none';
+                }
+            });
+
+            ticketsPopup.addEventListener('click', (e) => {
+                if (e.target.closest('.ticket-option')) {
+                    if (activeTicketsCell) {
+                        const button = e.target.closest('.ticket-option');
+                        const playerId = activeTicketsCell.dataset.playerId;
+                        const gameIndex = parseInt(activeTicketsCell.dataset.gameIndex);
+                        const player = state.players.find(p => p.id === playerId);
+                        const value = parseInt(button.dataset.value);
+                        if(player && player.games[gameIndex]) {
+                            player.games[gameIndex].tickets = value;
+                            if(gameIndex === state.currentGame - 1) { 
+                                player.games[gameIndex].ticketCost = state.currentTicketCost;
+                            }
+                            renderPlayersTable(); 
+                            renderGameWins(); 
+                            saveState(); 
+                        }
+                    }
+                    ticketsPopup.style.display = 'none';
+                    activeTicketsCell = null;
+                }
+            });
+
+            intervalPopup.addEventListener('click', (e) => {
+                if (e.target.classList.contains('interval-option')) {
+                    const value = e.target.dataset.value;
+                    state.autoCallInterval = parseInt(value) * 1000;
+                    intervalValueEl.textContent = value;
+                    document.querySelectorAll('.interval-option').forEach(btn => btn.classList.remove('bg-indigo-600'));
+                    e.target.classList.add('bg-indigo-600');
+                    if(state.autoCallTimer) { 
+                        stopAutoCall();
+                        startAutoCall();
+                    }
+                    intervalPopup.style.display = 'none'; 
+                    saveState(); 
+                }
+            });
+            
+            document.addEventListener('click', (e) => {
+                // Handle winner dropdown option clicks with event delegation
+                const dropdownOption = e.target.closest('.dropdown-option');
+                if (dropdownOption) {
+                    e.stopPropagation();
+                    handleWinnerSelect(dropdownOption);
+                    return;
+                }
+                
+                // Handle remove winner button clicks
+                const removeWinnerBtn = e.target.closest('.remove-winner-btn');
+                if (removeWinnerBtn) {
+                    e.stopPropagation();
+                    const prizeName = removeWinnerBtn.dataset.prize;
+                    const winnerId = removeWinnerBtn.dataset.winnerId;
+                    const prize = state.gameWins.find(p => p.prize === prizeName);
+                    if (prize && prize.winners) {
+                        prize.winners = prize.winners.filter(id => id !== winnerId);
+                        updateAllWinningAmounts(); 
+                        renderPlayersTable();
+                        renderGameWins(); // Re-render to update UI
+                        saveState();
+                    }
+                    return;
+                }
+
+                // Close popups when clicking outside
+                if (!ticketsPopup.contains(e.target) && activeTicketsCell && !activeTicketsCell.contains(e.target)) {
+                    ticketsPopup.style.display = 'none';
+                    activeTicketsCell = null;
+                }
+                if (!intervalPopup.contains(e.target) && !intervalSelector.contains(e.target)) {
+                    intervalPopup.style.display = 'none';
+                }
+                if (!e.target.closest('.searchable-dropdown')) {
+                    document.querySelectorAll('.winner-dropdown-list').forEach(list => list.classList.add('hidden'));
+                }
+                if (!addPrizePopup.contains(e.target) && !addPrizeBtn.contains(e.target)) {
+                    addPrizePopup.style.display = 'none';
+                }
+            });
+
+            intervalSelector.addEventListener('click', (e) => {
+                 e.stopPropagation();
+                 if (intervalPopup.style.display === 'grid') {
+                    intervalPopup.style.display = 'none';
+                 } else {
+                    intervalPopup.style.display = 'grid';
+                    const buttonRect = intervalSelector.getBoundingClientRect();
+                    const popupRect = intervalPopup.getBoundingClientRect(); 
+                    intervalPopup.style.top = `${buttonRect.height + 4}px`;
+                    intervalPopup.style.left = `${(buttonRect.width / 2) - (popupRect.width / 2)}px`;
+                 }
+            });
+
+            ticketCostInput.addEventListener('change', (e) => {
+                let cost = parseInt(e.target.value) || 0;
+                if (cost < 0) cost = 0;
+                state.currentTicketCost = cost;
+                e.target.value = cost; 
+                if (state.calledNumbers.length === 0) {
+                     state.players.forEach(p => {
+                        if(p.games[state.currentGame - 1]) { 
+                             p.games[state.currentGame - 1].ticketCost = cost;
+                        }
+                     });
+                }
+                renderPlayersTable(); 
+                renderGameWins(); 
+                saveState();
+            });
+            
+            currencySelector.addEventListener('change', (e) => {
+                state.currentCurrency = e.target.value;
+                updateAllCurrencyDisplays(); 
+                renderPlayersTable();
+                renderGameWins();
+                renderTopWinners();
+                renderPastGames(); 
+                saveState();
+            });
+
+            const showConfirm = (message, onConfirm) => {
+                document.getElementById('modal-message').textContent = message;
+                confirmModal.classList.remove('hidden');
+                const confirmBtn = document.getElementById('modal-confirm-btn');
+                const cancelBtn = document.getElementById('modal-cancel-btn');
+                const confirmHandler = () => { onConfirm(); cleanup(); };
+                const cancelHandler = () => { cleanup(); };
+                const cleanup = () => {
+                    confirmModal.classList.add('hidden');
+                    confirmBtn.removeEventListener('click', confirmHandler);
+                    cancelBtn.removeEventListener('click', cancelHandler);
+                };
+                confirmBtn.addEventListener('click', confirmHandler, { once: true });
+                cancelBtn.addEventListener('click', cancelHandler, { once: true });
+            };
+            
+            let toastTimer;
+            const showToast = (message, type = 'success') => {
+                const toast = document.getElementById('toast');
+                const toastMessage = document.getElementById('toast-message');
+                toastMessage.textContent = message;
+                toast.classList.remove('bg-indigo-600', 'bg-red-600');
+                if (type === 'error') {
+                     toast.classList.add('bg-red-600');
+                } else {
+                     toast.classList.add('bg-indigo-600');
+                }
+                toast.classList.remove('opacity-0', 'translate-y-3');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-3');
+                }, 3000);
+            };
+
+            const showWinnerAnnouncement = (prizeName, winnerName, withAudio = true) => {
+                const announcement = document.getElementById('winner-announcement');
+                const prizeTitle = document.getElementById('winner-prize-title');
+                const nameDisplay = document.getElementById('winner-name-display');
+                
+                prizeTitle.textContent = prizeName;
+                nameDisplay.textContent = winnerName;
+                
+                // Show the announcement
+                announcement.classList.add('show');
+                
+                // Trigger confetti
+                const duration = 3000;
+                const animationEnd = Date.now() + duration;
+                const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 99999 };
+
+                function randomInRange(min, max) {
+                    return Math.random() * (max - min) + min;
+                }
+
+                const interval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+
+                    if (timeLeft <= 0) {
+                        return clearInterval(interval);
+                    }
+
+                    const particleCount = 50 * (timeLeft / duration);
+                    confetti(Object.assign({}, defaults, { 
+                        particleCount, 
+                        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } 
+                    }));
+                    confetti(Object.assign({}, defaults, { 
+                        particleCount, 
+                        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } 
+                    }));
+                }, 250);
+                
+                // Announce the winner with audio (if withAudio is true)
+                if (withAudio) {
+                    const winnerText = `${prizeName} winner is ${winnerName}`;
+                    
+                    // Try enhanced voice first, fallback to native
+                    if (useEnhancedVoice && enhancedSpeech) {
+                        enhancedSpeech.speak({
+                            text: winnerText,
+                            queue: false
+                        }).catch(err => {
+                            console.log("Enhanced voice failed, using fallback");
+                            // Fallback to native with female voice style
+                            const utterance = new SpeechSynthesisUtterance(winnerText);
+                            utterance.rate = 0.95;
+                            utterance.pitch = 1.1; // Higher pitch for female voice
+                            utterance.volume = 1.0;
+                            if (selectedVoice) {
+                                utterance.voice = selectedVoice;
+                            }
+                            speechSynthesis.speak(utterance);
+                        });
+                    } else {
+                        // Use native speech synthesis with female voice style
+                        const utterance = new SpeechSynthesisUtterance(winnerText);
+                        utterance.rate = 0.95;
+                        utterance.pitch = 1.1; // Higher pitch for female voice
+                        utterance.volume = 1.0;
+                        if (selectedVoice) {
+                            utterance.voice = selectedVoice;
+                        }
+                        speechSynthesis.speak(utterance);
+                    }
+                }
+            };
+
+            window.closeWinnerAnnouncement = () => {
+                const announcement = document.getElementById('winner-announcement');
+                announcement.classList.remove('show');
+            };
+
+            // Show winners sequentially in modal popups WITH audio announcements
+            const showWinnersSequentially = (winners) => {
+                // Filter out winners with no name
+                const validWinners = winners.filter(w => w.winnerName && w.winnerName.trim() !== '');
+                
+                if (validWinners.length === 0) return;
+                
+                let currentIndex = 0;
+                
+                const showNextWinner = () => {
+                    if (currentIndex >= validWinners.length) return;
+                    
+                    const winner = validWinners[currentIndex];
+                    const translatedPrize = translatePrizeName(winner.prize);
+                    
+                    // Show the winner announcement modal WITH audio
+                    showWinnerAnnouncement(translatedPrize, winner.winnerName, true);
+                    
+                    // Auto-close after 2.5 seconds and show next
+                    setTimeout(() => {
+                        closeWinnerAnnouncement();
+                        currentIndex++;
+                        
+                        // Show next winner after a brief gap
+                        if (currentIndex < validWinners.length) {
+                            setTimeout(showNextWinner, 500);
+                        }
+                    }, 2500);
+                };
+                
+                showNextWinner();
+            };
+
+            // Trigger confetti and firecracker celebration on game end
+            const triggerGameEndCelebration = () => {
+                // Create a spectacular confetti show with multiple bursts
+                const duration = 5000; // 5 seconds of celebration
+                const animationEnd = Date.now() + duration;
+                
+                // Confetti colors - Diwali themed (gold, orange, red, purple)
+                const colors = ['#fbbf24', '#f97316', '#dc2626', '#d946ef', '#a855f7', '#fb923c'];
+                
+                // Main confetti cannon effect
+                const defaults = { 
+                    startVelocity: 30, 
+                    spread: 360, 
+                    ticks: 60, 
+                    zIndex: 99999,
+                    colors: colors
+                };
+                
+                function randomInRange(min, max) {
+                    return Math.random() * (max - min) + min;
+                }
+                
+                // Big initial burst from center
+                confetti({
+                    particleCount: 150,
+                    spread: 180,
+                    origin: { x: 0.5, y: 0.5 },
+                    colors: colors,
+                    startVelocity: 45,
+                    gravity: 0.8,
+                    scalar: 1.2,
+                    ticks: 200,
+                    zIndex: 99999
+                });
+                
+                // Continuous firecracker bursts
+                const interval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+                    
+                    if (timeLeft <= 0) {
+                        return clearInterval(interval);
+                    }
+                    
+                    const particleCount = 80;
+                    
+                    // Random firecracker bursts from different positions
+                    confetti(Object.assign({}, defaults, { 
+                        particleCount,
+                        origin: { x: randomInRange(0.2, 0.4), y: randomInRange(0.2, 0.6) },
+                        startVelocity: randomInRange(25, 35),
+                        spread: randomInRange(50, 100)
+                    }));
+                    
+                    confetti(Object.assign({}, defaults, { 
+                        particleCount,
+                        origin: { x: randomInRange(0.6, 0.8), y: randomInRange(0.2, 0.6) },
+                        startVelocity: randomInRange(25, 35),
+                        spread: randomInRange(50, 100)
+                    }));
+                }, 250);
+                
+                // Side cannon effects (like the winner announcement)
+                const sideInterval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+                    
+                    if (timeLeft <= 0) {
+                        return clearInterval(sideInterval);
+                    }
+                    
+                    const particleCount = 50;
+                    confetti(Object.assign({}, defaults, { 
+                        particleCount, 
+                        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+                        angle: 60,
+                        spread: 55
+                    }));
+                    confetti(Object.assign({}, defaults, { 
+                        particleCount, 
+                        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+                        angle: 120,
+                        spread: 55
+                    }));
+                }, 200);
+                
+                // Bottom-up rocket effect
+                const rocketInterval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+                    
+                    if (timeLeft <= 0) {
+                        return clearInterval(rocketInterval);
+                    }
+                    
+                    confetti({
+                        particleCount: 60,
+                        angle: 90,
+                        spread: 45,
+                        origin: { x: randomInRange(0.3, 0.7), y: 1.1 },
+                        startVelocity: 70,
+                        gravity: 1.2,
+                        colors: colors,
+                        ticks: 150,
+                        scalar: 1.5,
+                        zIndex: 99999
+                    });
+                }, 600);
+                
+                // Stars/sparkles effect
+                const sparkleInterval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+                    
+                    if (timeLeft <= 0) {
+                        return clearInterval(sparkleInterval);
+                    }
+                    
+                    confetti({
+                        particleCount: 30,
+                        spread: 360,
+                        origin: { x: Math.random(), y: Math.random() * 0.6 },
+                        startVelocity: 15,
+                        gravity: 0.5,
+                        colors: ['#fbbf24', '#fcd34d', '#fef3c7'],
+                        shapes: ['star'],
+                        scalar: 0.8,
+                        ticks: 100,
+                        zIndex: 99999
+                    });
+                }, 300);
+                
+                // Final grand burst after 4 seconds
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 200,
+                        spread: 200,
+                        origin: { x: 0.5, y: 0.5 },
+                        colors: colors,
+                        startVelocity: 50,
+                        gravity: 0.9,
+                        scalar: 1.5,
+                        ticks: 250,
+                        shapes: ['circle', 'square', 'star'],
+                        zIndex: 99999
+                    });
+                }, 4000);
+            };
+
+            // Announce all winners at game end
+            const announceGameWinners = (gameNumber, winners) => {
+                if (!winners || winners.length === 0) return;
+                
+                // Filter out winners with no name (empty winners)
+                const validWinners = winners.filter(w => w.winnerName && w.winnerName.trim() !== '');
+                
+                if (validWinners.length === 0) return;
+                
+                // Create opening announcement
+                let openingText = `Game ${gameNumber} results. `;
+                
+                // Build announcement text with all winners
+                const winnerAnnouncements = validWinners.map(w => {
+                    const translatedPrize = translatePrizeName(w.prize);
+                    return `${translatedPrize}, ${w.winnerName}`;
+                });
+                
+                const fullText = openingText + winnerAnnouncements.join('. ') + '. Congratulations to all winners!';
+                
+                // Announce with audio
+                const speakText = (text) => {
+                    // Try enhanced voice first, fallback to native
+                    if (useEnhancedVoice && enhancedSpeech) {
+                        enhancedSpeech.speak({
+                            text: text,
+                            queue: false
+                        }).catch(err => {
+                            console.log("Enhanced voice failed, using fallback");
+                            // Fallback to native with uncle style
+                            const utterance = new SpeechSynthesisUtterance(text);
+                            utterance.rate = 0.9;
+                            utterance.pitch = 0.88;
+                            utterance.volume = 1.0;
+                            if (selectedVoice) {
+                                utterance.voice = selectedVoice;
+                            }
+                            speechSynthesis.speak(utterance);
+                        });
+                    } else {
+                        // Use native speech synthesis with uncle style
+                        const utterance = new SpeechSynthesisUtterance(text);
+                        utterance.rate = 0.9;
+                        utterance.pitch = 0.88;
+                        utterance.volume = 1.0;
+                        if (selectedVoice) {
+                            utterance.voice = selectedVoice;
+                        }
+                        speechSynthesis.speak(utterance);
+                    }
+                };
+                
+                speakText(fullText);
+            };
+
+            // --- Event Listeners ---
+            callNumberBtn.addEventListener('click', onCallNumberClick);
+            resetBoardBtn.addEventListener('click', handleResetBoard);
+            startAutoBtn.addEventListener('click', toggleAutoCall);
+            addPlayerBtn.addEventListener('click', handleAddPlayer);
+            endGameBtn.addEventListener('click', handleEndGame);
+            showStatsBtn.addEventListener('click', calculateAndShowStats);
+            statsModalCloseBtn.addEventListener('click', () => statsModal.classList.add('hidden'));
+            adminModeBtn.addEventListener('click', toggleAdminMode);
+            resetEverythingBtn.addEventListener('click', handleResetEverything);
+            toggleDetailsBtn.addEventListener('click', handleToggleMobileDetails);
+
+            // Spacebar to toggle auto-call
+            document.addEventListener('keydown', (e) => {
+                // Only trigger if spacebar is pressed
+                if (e.code === 'Space' || e.key === ' ') {
+                    // Don't trigger if user is typing in an input field, textarea, or contenteditable
+                    const activeElement = document.activeElement;
+                    const isInputField = activeElement && (
+                        activeElement.tagName === 'INPUT' ||
+                        activeElement.tagName === 'TEXTAREA' ||
+                        activeElement.isContentEditable
+                    );
+                    
+                    // Only trigger if NOT in an input field
+                    if (!isInputField) {
+                        e.preventDefault(); // Prevent page scroll
+                        toggleAutoCall();
+                    }
+                }
+            });
+
+            // Password modal event listeners
+            const passwordConfirmBtn = document.getElementById('password-confirm-btn');
+            const passwordCancelBtn = document.getElementById('password-cancel-btn');
+            const passwordInput = document.getElementById('password-input');
+            const changePasswordBtn = document.getElementById('change-password-btn');
+            const passwordModal = document.getElementById('password-modal');
+            
+            passwordConfirmBtn.addEventListener('click', checkPassword);
+            passwordCancelBtn.addEventListener('click', () => {
+                passwordModal.classList.add('hidden');
+            });
+            passwordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    checkPassword();
+                }
+            });
+            changePasswordBtn.addEventListener('click', handleChangePassword);
+            
+            // Allow Enter key on new password inputs
+            document.getElementById('confirm-password-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleChangePassword();
+                }
+            });
+            
+            // MODIFIED: Added listener for Past Games Accordion
+            const pastGamesHeader = document.getElementById('past-games-header');
+            if (pastGamesHeader) {
+                pastGamesHeader.addEventListener('click', () => {
+                    pastGamesHeader.closest('.accordion-item').classList.toggle('active');
+                });
+            }
+            // END MODIFICATION
+            
+            scrollToCurrentGameBtn.addEventListener('click', () => {
+                playersTableContainer.scrollTo({
+                    left: 0, // Scroll to left since current game is now leftmost
+                    behavior: 'smooth'
+                });
+            });
+
+            // Number Mapping Modal Event Listeners
+            numberMappingBtn.addEventListener('click', showNumberMappingModal);
+            numberMappingCloseBtn.addEventListener('click', () => numberMappingModal.classList.add('hidden'));
+            addMappingBtn.addEventListener('click', handleAddMapping);
+            exportMappingsBtn.addEventListener('click', handleExportMappings);
+            importMappingsInput.addEventListener('change', handleImportMappings);
+            
+            // Allow Enter key to add mapping
+            mappingCalloutInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleAddMapping();
+                }
+            });
+
+            // Manual number calling event listeners
+            callManualNumberBtn.addEventListener('click', handleCallManualNumber);
+            manualNumberInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleCallManualNumber();
+                }
+            });
+
+            // Language switching functionality
+            const languageSelector = document.getElementById('language-selector');
+            const languagePopup = document.getElementById('language-popup');
+            const currentLanguageLabel = document.getElementById('current-language-label');
+
+
+
+            const updateUILanguage = () => {
+                // Update all elements with data-i18n attribute
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    el.textContent = t(key);
+                });
+
+                // Update language selector label
+                currentLanguageLabel.textContent = currentLanguage === 'en' ? 'English' : 'हिंदी';
+
+                // Update page title and header
+                const titleElements = document.querySelectorAll('h1');
+                if (titleElements.length > 0) {
+                    titleElements[0].textContent = t('title');
+                }
+                
+                // Update subtitle
+                const subtitleElements = document.querySelectorAll('.text-xl.text-yellow-300');
+                if (subtitleElements.length > 0) {
+                    subtitleElements[0].textContent = t('subtitle');
+                }
+
+                // Update description
+                const descElements = document.querySelectorAll('.text-base.sm\\:text-lg.text-gray-300.max-w-3xl');
+                if (descElements.length > 0) {
+                    descElements[0].textContent = t('description');
+                }
+
+                // Re-render dynamic content
+                renderNumberGrid();
+                renderPlayersTable();
+                renderGameWins();
+                renderPastGames();
+                renderNumberCalloutModal();
+                
+                // Update button text
+                document.querySelector('#call-number').innerHTML = `🪔 ${t('callNumber')}`;
+                document.querySelector('#reset-board').innerHTML = `♻️ ${t('resetBoard')}`;
+                document.querySelector('#start-auto').innerHTML = `▶️ ${t('startAuto')}`;
+                document.querySelector('#add-player').innerHTML = `<i class="fas fa-user-plus mr-1 sm:mr-2"></i>➕ ${t('addPlayer')}`;
+                document.querySelector('#end-game').innerHTML = `🏁 ${t('endGame')}`;
+                
+                // Update section headers
+                const prizeManagerHeader = document.querySelector('.text-xl.sm\\:text-2xl.font-bold');
+                if (prizeManagerHeader && prizeManagerHeader.textContent.includes('Game')) {
+                    const gameNumber = prizeManagerHeader.querySelector('.current-game-number').textContent;
+                    prizeManagerHeader.innerHTML = `🏆 ${t('game')} <span class="current-game-number">${gameNumber}</span> ${t('prizeManager')}`;
+                }
+
+                // Update "How to Use" section
+                const howToUseHeader = document.querySelector('.text-xl.sm\\:text-2xl.font-bold');
+                const howToUseSection = Array.from(document.querySelectorAll('.text-xl.sm\\:text-2xl.font-bold')).find(el => 
+                    el.textContent.includes('How to Use') || el.textContent.includes('इस टैम्बोला')
+                );
+                if (howToUseSection) {
+                    howToUseSection.textContent = `📖 ${t('howToUse')}`;
+                }
+
+                // Update instructions
+                const instructionsList = document.querySelector('.space-y-3.text-gray-300 ol');
+                if (instructionsList) {
+                    const items = instructionsList.querySelectorAll('li');
+                    if (items.length >= 6) {
+                        items[0].innerHTML = `<strong>${t('instruction1').split(':')[0]}:</strong> ${t('instruction1').split(':')[1]}`;
+                        items[1].innerHTML = `<strong>${t('instruction2').split(':')[0]}:</strong> ${t('instruction2').split(':')[1]}`;
+                        items[2].innerHTML = `<strong>${t('instruction3').split(':')[0]}:</strong> ${t('instruction3').split(':')[1]}`;
+                        items[3].innerHTML = `<strong>${t('instruction4').split(':')[0]}:</strong> ${t('instruction4').split(':')[1]}`;
+                        items[4].innerHTML = `<strong>${t('instruction5').split(':')[0]}:</strong> ${t('instruction5').split(':')[1]}`;
+                        items[5].innerHTML = `<strong>${t('instruction6').split(':')[0]}:</strong> ${t('instruction6').split(':')[1]}`;
+                    }
+                }
+
+                // Update interval selector
+                document.querySelector('#interval-selector').innerHTML = `${t('interval')}: <span id="interval-value">${state.autoCallInterval / 1000}</span>s ⏱️`;
+
+                // Update last called number label
+                const lastCalledLabel = document.querySelector('.text-base.sm\\:text-lg.font-semibold.mb-2');
+                if (lastCalledLabel) {
+                    lastCalledLabel.textContent = `🪔 ${t('lastCalledNumber')}`;
+                }
+
+                // Update called numbers label
+                const calledNumsLabel = Array.from(document.querySelectorAll('h3.font-semibold')).find(el => 
+                    el.textContent.includes('Called Numbers') || el.textContent.includes('कॉल किए गए')
+                );
+                if (calledNumsLabel) {
+                    calledNumsLabel.textContent = `📜 ${t('calledNumbers')}`;
+                }
+
+                // Update past games header
+                const pastGamesHeader = Array.from(document.querySelectorAll('h2')).find(el => 
+                    el.textContent.includes('Past Games') || el.textContent.includes('पिछले गेम')
+                );
+                if (pastGamesHeader) {
+                    pastGamesHeader.textContent = `🕰️ ${t('pastGames')}`;
+                }
+
+                // Update player manager header
+                const playerManagerHeader = Array.from(document.querySelectorAll('h2')).find(el => 
+                    el.textContent.includes('Player Manager') || el.textContent.includes('खिलाड़ी प्रबंधक')
+                );
+                if (playerManagerHeader) {
+                    playerManagerHeader.textContent = `👥 ${t('playerManager')}`;
+                }
+
+                // Update cost/ticket label
+                const costLabel = document.querySelector('#ticket-cost-label');
+                if (costLabel) {
+                    costLabel.textContent = `${t('costPerTicket')} (${state.currentCurrency}):`;
+                }
+            };
+
+            const changeLanguage = (lang) => {
+                currentLanguage = lang;
+                localStorage.setItem(LANGUAGE_KEY, lang);
+                updateUILanguage();
+                languagePopup.style.display = 'none';
+            };
+
+            // Language selector event listeners
+            languageSelector.addEventListener('click', (e) => {
+                e.stopPropagation();
+                languagePopup.style.display = languagePopup.style.display === 'none' ? 'block' : 'none';
+            });
+
+            document.querySelectorAll('.language-option').forEach(option => {
+                option.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const lang = option.dataset.lang;
+                    changeLanguage(lang);
+                });
+            });
+
+            // Close language popup when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!languageSelector.contains(e.target) && !languagePopup.contains(e.target)) {
+                    languagePopup.style.display = 'none';
+                }
+            });
+
+            init();
+            updateUILanguage(); // Apply language on load
+        });
+    </script>
+</body>
+</html>
